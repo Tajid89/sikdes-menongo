@@ -182,6 +182,39 @@
     }
 
     /* =====================================================================
+       OPTIMASI RESPONSIF HP & TABLET (TOUCH TARGETS, DRAWER, ANTI-ZOOM)
+       ===================================================================== */
+    .touch-scroll {
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+
+    @media (max-width: 1023px) {
+      /* Di HP & Tablet: matikan sticky kolom kiri/kanan pada tabel matriks agar tidak menutupi layar */
+      .matrix-sticky-col-1, .matrix-sticky-col-2, .matrix-sticky-col-3,
+      .matrix-sticky-right-1, .matrix-sticky-right-2 {
+        position: static !important;
+        box-shadow: none !important;
+      }
+      /* Nyaman disentuh jari & cegah auto-zoom di Safari/Chrome HP */
+      .num-input, .inline-text, .vol-input, .ket-input {
+        font-size: 14px;
+        min-height: 36px;
+        padding: 6px 10px;
+      }
+      .mobile-card-input {
+        font-size: 15px !important;
+        min-height: 40px;
+        padding: 8px 10px;
+      }
+    }
+
+    /* Animasi Drawer Panel Pantauan di HP/Tablet */
+    #right-panel {
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* =====================================================================
        PRINT STYLING RESMI (A4 / F4)
        ===================================================================== */
     #print-area { display: none; }
@@ -255,129 +288,121 @@
   <style id="dynamic-page-style">@page { size: A4 portrait; margin: 9mm; }</style>
 </head>
 <body>
-  <!-- Gerbang masuk SIKDES (sinkronisasi hosting sendiri) -->
-  <div id="auth-overlay" class="fixed inset-0 z-[100] hidden items-center justify-center p-4" style="background:#F3F0E8">
-    <div class="w-full max-w-sm rounded-2xl border p-6 shadow-xl" style="background:#FBF9F4;border-color:#d8d2c4;color:#17191C">
-      <h1 class="text-lg font-extrabold" style="color:#1B3A4B">SIKDES Desa Menongo</h1>
-      <p id="auth-desc" class="mt-1 text-xs" style="color:#5E615A">Masuk dengan email dan kata sandi SIKDES Bos.</p>
-      <div class="mt-4 space-y-3">
-        <div>
-          <label class="block text-xs font-semibold mb-1">Email</label>
-          <input id="auth-email" type="email" autocomplete="username" class="w-full rounded-lg border px-3 py-2 text-sm" style="border-color:#c9c2b2" placeholder="email Bos" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Kata sandi</label>
-          <input id="auth-password" type="password" autocomplete="current-password" class="w-full rounded-lg border px-3 py-2 text-sm" style="border-color:#c9c2b2" />
-        </div>
-      </div>
-      <p id="auth-error" class="mt-3 hidden text-xs font-semibold text-rose-700"></p>
-      <button id="auth-submit" class="mt-4 w-full rounded-lg py-2.5 text-sm font-bold text-white" style="background:#1B3A4B">Masuk</button>
-      <button id="auth-register" class="mt-2 w-full rounded-lg py-2 text-xs font-bold border" style="border-color:#c9c2b2;color:#1B3A4B">Pertama kali? Buat akun dengan email di atas</button>
-      <p class="mt-3 text-[11px]" style="color:#5E615A">Data tersimpan di Firebase milik Bos dan tersinkron antarperangkat sesudah masuk.</p>
-    </div>
-  </div>
-
-  <div id="app-shell" class="h-screen flex flex-col overflow-hidden">
-    <!-- TOP BAR FIXED: BARIS 1 (HEADER & AKSI) -->
-    <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 text-white shadow-lg shrink-0 z-30">
-      <div class="w-full px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+  <div id="app-shell" class="min-h-screen lg:h-screen flex flex-col lg:overflow-hidden">
+    <!-- TOP BAR FIXED: BARIS 1 (HEADER & AKSI RESPONSIF) -->
+    <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 text-white shadow-lg shrink-0 sticky top-0 z-30">
+      <div class="w-full px-2.5 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between gap-2">
         <!-- Kiri: Logo, Nama Desa & Pemilih Tahun -->
-        <div class="flex items-center gap-2.5 flex-wrap">
-          <div class="w-9 h-9 rounded-xl bg-white/10 backdrop-blur border border-emerald-400/30 flex items-center justify-center text-lg shadow-inner shrink-0">
+        <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 sm:flex-initial">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/10 backdrop-blur border border-emerald-400/30 flex items-center justify-center text-base sm:text-lg shadow-inner shrink-0">
             🏛️
           </div>
-          <div class="leading-tight">
-            <div class="flex items-center gap-1.5">
-              <h1 id="hdr-desa" class="text-sm sm:text-base font-extrabold tracking-tight">PEMERINTAH DESA MENONGO</h1>
-              <button onclick="openProfileModal()" title="Edit Profil Desa" class="text-[11px] px-1.5 py-0.5 rounded-md bg-white/10 hover:bg-white/20 border border-white/15 transition">✏️</button>
+          <div class="leading-tight min-w-0">
+            <div class="flex items-center gap-1">
+              <h1 id="hdr-desa" class="text-xs sm:text-base font-extrabold tracking-tight truncate">PEMERINTAH DESA MENONGO</h1>
+              <button onclick="openProfileModal()" title="Edit Profil Desa" class="hidden sm:inline-block text-[11px] px-1.5 py-0.5 rounded-md bg-white/10 hover:bg-white/20 border border-white/15 transition shrink-0">✏️</button>
             </div>
-            <p id="hdr-sub" class="text-[11px] text-emerald-200/95 font-medium">Kec. Sukodadi, Kab. Lamongan • Kades: MULYONO</p>
+            <p id="hdr-sub" class="text-[10px] sm:text-[11px] text-emerald-200/95 font-medium truncate">Kec. Sukodadi, Kab. Lamongan • Kades: MULYONO</p>
           </div>
 
-          <div class="h-6 w-px bg-emerald-600/60 mx-1 hidden sm:block"></div>
+          <div class="h-6 w-px bg-emerald-600/60 mx-1 hidden md:block"></div>
 
           <!-- Selector & Edit Tahun Fleksibel -->
-          <div class="flex items-center gap-1 bg-black/25 border border-emerald-400/30 rounded-xl px-2.5 py-1 text-xs">
-            <span class="text-emerald-300 font-bold">TA:</span>
-            <select id="hdr-year-select" onchange="selectYearFromDropdown(this.value)" class="bg-transparent text-white font-extrabold outline-none cursor-pointer">
+          <div class="flex items-center gap-1 bg-black/25 border border-emerald-400/30 rounded-xl px-2 py-1 text-xs shrink-0">
+            <span class="text-emerald-300 font-bold hidden sm:inline">TA:</span>
+            <select id="hdr-year-select" onchange="selectYearFromDropdown(this.value)" class="bg-transparent text-white font-extrabold outline-none cursor-pointer text-xs sm:text-xs py-0.5">
             </select>
-            <button onclick="openRenameYearModal()" title="Ubah Angka Tahun Ini" class="ml-1 px-1.5 py-0.5 rounded-md bg-emerald-800/90 hover:bg-emerald-700 text-[10px] font-bold transition">
+            <button onclick="openRenameYearModal()" title="Ubah Angka Tahun Ini" class="hidden md:inline-block ml-1 px-1.5 py-0.5 rounded-md bg-emerald-800/90 hover:bg-emerald-700 text-[10px] font-bold transition">
               Ubah Tahun
             </button>
           </div>
         </div>
 
-        <!-- Kanan: Acuan Kode Rekening, Cloud Sync, Backup, Panel Toggle, Cetak -->
-        <div class="flex flex-wrap items-center gap-1.5 text-xs">
-          <!-- Tombol Acuan Kode Rekening SE DPMD 2026 -->
-          <button onclick="openKodeRekModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-teal-600/80 hover:bg-teal-500 border border-teal-300/40 font-bold shadow-sm transition" title="Acuan Penambahan Kode Rekening SE DPMD Lamongan 2026">
-            <span>📘</span>
-            <span>Kode Rekening</span>
-          </button>
+        <!-- Kanan: Tombol Cepat HP/Tab + Toolbar Lengkap Desktop -->
+        <div class="flex items-center gap-1.5 text-xs shrink-0">
+          <!-- Toolbar Lengkap (Desktop / Tablet Lebar >= md) -->
+          <div class="hidden md:flex items-center gap-1.5">
+            <button onclick="openKodeRekModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-teal-600/80 hover:bg-teal-500 border border-teal-300/40 font-bold shadow-sm transition" title="Acuan Penambahan Kode Rekening SE DPMD Lamongan 2026">
+              <span>📘</span>
+              <span>Kode Rekening</span>
+            </button>
 
-          <!-- Status Simpan Otomatis Cloud -->
-          <button id="btn-cloud-sync" onclick="openSyncModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-semibold transition">
-            <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-            <span id="sync-label">Sinkronisasi</span>
-          </button>
+            <button id="btn-cloud-sync" onclick="openSyncModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-semibold transition">
+              <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="sync-label">Sinkronisasi</span>
+            </button>
 
-          <button onclick="exportBackupJSON()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-semibold transition" title="Simpan Backup JSON">
-            💾 Backup
-          </button>
-          <button onclick="document.getElementById('file-restore').click()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-semibold transition" title="Muat Backup JSON">
-            📂 Muat
-          </button>
+            <button onclick="exportBackupJSON()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-semibold transition" title="Simpan Backup JSON">
+              💾 Backup
+            </button>
+            <button onclick="document.getElementById('file-restore').click()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-semibold transition" title="Muat Backup JSON">
+              📂 Muat
+            </button>
+          </div>
           <input id="file-restore" type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
 
-          <button onclick="toggleRightPanel()" id="btn-toggle-panel" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-semibold transition" title="Tampilkan / Sembunyikan Panel Pantauan">
-            📊 Panel
+          <!-- Tombol Pantauan (HP, Tablet, Desktop) -->
+          <button onclick="toggleRightPanel()" id="btn-toggle-panel" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 font-bold transition inline-flex items-center gap-1" title="Tampilkan / Sembunyikan Panel Pantauan">
+            <span>📊</span>
+            <span class="hidden sm:inline">Panel</span>
           </button>
 
-          <button onclick="openPrintModal()" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold shadow-md transition">
-            🖨️ Cetak / PDF
+          <!-- Tombol Cetak Utama -->
+          <button onclick="openPrintModal()" class="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold shadow-md transition inline-flex items-center gap-1">
+            <span>🖨️</span>
+            <span class="hidden sm:inline">Cetak / PDF</span>
+          </button>
+
+          <!-- Tombol Menu Mobile (< md) -->
+          <button onclick="openModal('modal-mobile-menu')" class="md:hidden px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 font-extrabold transition inline-flex items-center gap-1" title="Menu Lainnya">
+            <span>☰</span>
+            <span class="text-[11px]">Menu</span>
           </button>
         </div>
       </div>
 
       <!-- TOP BAR FIXED: BARIS 2 (ALUR SIKLUS ANGGARAN HORIZONTAL / PIPELINE STEPPER) -->
-      <div class="bg-white/95 backdrop-blur text-slate-800 border-b border-slate-200 px-3 sm:px-5 py-1.5 flex items-center gap-2">
+      <div class="bg-white/95 backdrop-blur text-slate-800 border-b border-slate-200 px-2.5 sm:px-5 py-1.5 flex items-center gap-2">
         <span class="text-[11px] font-extrabold text-emerald-900 uppercase tracking-wider shrink-0 hidden md:inline">Alur:</span>
-        <div id="pipeline-container" class="flex-1 flex items-center gap-1.5 overflow-x-auto py-0.5">
+        <div id="pipeline-container" class="flex-1 flex items-center gap-1.5 overflow-x-auto touch-scroll py-0.5">
           <!-- Diisi JS -->
         </div>
-        <button onclick="openAddYearModal()" class="shrink-0 px-3 py-1 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold transition shadow-sm">
+        <button onclick="openAddYearModal()" class="shrink-0 px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold transition shadow-sm">
           + Tahun
         </button>
       </div>
     </header>
 
     <!-- ===================================================================
-         WORKSPACE 2-KOLOM DENGAN SCROLL INDEPENDEN
+         WORKSPACE 2-KOLOM (DRAWER PANTAUAN DI HP/TAB, SIDEBAR DI DESKTOP)
          =================================================================== -->
-    <div class="flex-1 flex overflow-hidden relative">
+    <div class="flex-1 flex lg:overflow-hidden relative">
 
-      <!-- KOLOM KIRI / UTAMA: HEADER TETAP, AREA TABEL SCROLL INDEPENDEN -->
-      <main id="main-scroll-pane" class="flex-1 min-w-0 flex flex-col gap-2.5 p-3 sm:p-4 overflow-y-auto lg:overflow-hidden">
+      <!-- KOLOM KIRI / UTAMA -->
+      <main id="main-scroll-pane" class="flex-1 min-w-0 flex flex-col gap-2.5 p-2.5 sm:p-4 lg:overflow-hidden">
+        <!-- Strip Ringkasan Live Khusus HP & Tablet (< lg) agar sisa anggaran selalu terlihat -->
+        <div id="mobile-summary-strip" class="lg:hidden bg-white border border-emerald-200 rounded-2xl px-3 py-2 shadow-sm flex items-center justify-between gap-2 text-xs shrink-0"></div>
+
         <!-- Header Tahap & Aksi Cepat -->
         <div id="stage-header" class="bg-white border border-slate-200/90 border-l-4 border-l-emerald-700 rounded-2xl p-3 sm:px-4 shadow-sm shrink-0"></div>
 
-        <!-- Bar Filter & Pencarian -->
-        <div id="filter-bar" class="bg-white border border-slate-200/90 rounded-2xl px-3 py-2 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
-          <div class="flex flex-wrap items-center gap-2 flex-1">
+        <!-- Bar Filter, Pencarian & Toggle Mode Kartu / Tabel -->
+        <div id="filter-bar" class="bg-white border border-slate-200/90 rounded-2xl px-3 py-2.5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs shrink-0">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 flex-1">
             <input id="search-input" type="text" placeholder="🔍 Cari kode / uraian / volume..." oninput="state.search=this.value; renderTableArea();"
-              class="px-3 py-1.5 rounded-xl border border-slate-300 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 w-full sm:w-60 transition" />
+              class="col-span-2 sm:col-span-1 px-3 py-2 sm:py-1.5 rounded-xl border border-slate-300 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 w-full sm:w-60 text-sm sm:text-xs transition" />
             <select id="filter-sumber" onchange="state.filterSumber=this.value; renderTableArea();"
-              class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-emerald-600 font-medium">
+              class="px-2.5 py-2 sm:py-1.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-emerald-600 font-medium text-xs w-full sm:w-auto">
               <option value="ALL">Semua Sumber</option>
               <option value="DD">DD (Dana Desa)</option>
               <option value="ADD">ADD</option>
               <option value="PAD">PAD</option>
               <option value="BHP">BHP + Retribusi</option>
               <option value="BKK">BKK / BK Prov</option>
-              <option value="DLL">DLL (Lain-Lain / Bunga Bank)</option>
+              <option value="DLL">DLL (Lain-Lain)</option>
             </select>
             <select id="filter-bidang" onchange="state.filterBidang=this.value; renderTableArea();"
-              class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-emerald-600 font-medium">
+              class="px-2.5 py-2 sm:py-1.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-emerald-600 font-medium text-xs w-full sm:w-auto">
               <option value="ALL">Semua Bidang</option>
               <option value="2.1">2.1 Penyelenggaraan Pemdes</option>
               <option value="2.2">2.2 Operasional Kantor &amp; Lembaga</option>
@@ -386,18 +411,28 @@
               <option value="2.5">2.5 Bencana, Darurat &amp; Mendesak</option>
             </select>
           </div>
-          <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer select-none px-2 py-1 rounded-lg hover:bg-slate-50">
-            <input id="toggle-hide-zero" type="checkbox" onchange="state.hideZero=this.checked; renderTableArea();" class="rounded text-emerald-700" />
-            Sembunyikan Rp 0
-          </label>
+          <div class="flex items-center justify-between md:justify-end gap-2 pt-1 md:pt-0 border-t border-slate-100 md:border-none">
+            <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer select-none px-2 py-1 rounded-lg hover:bg-slate-50">
+              <input id="toggle-hide-zero" type="checkbox" onchange="state.hideZero=this.checked; renderTableArea();" class="rounded text-emerald-700 w-4 h-4 sm:w-3.5 sm:h-3.5" />
+              <span>Sembunyikan Rp 0</span>
+            </label>
+            <!-- Toggle Mode Kartu vs Tabel (Sangat berguna di HP & Tablet) -->
+            <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200 shrink-0" title="Ganti tampilan Kartu (HP) atau Tabel">
+              <button id="btn-view-card" onclick="setViewMode('card')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition">📱 Kartu</button>
+              <button id="btn-view-table" onclick="setViewMode('table')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition">📋 Tabel</button>
+            </div>
+          </div>
         </div>
 
-        <!-- Area Tabel Utama (memiliki tinggi terbatas sehingga header sticky selalu menempel di atas!) -->
-        <div id="table-area" class="bg-white border border-slate-200/90 rounded-2xl shadow-sm overflow-auto relative max-h-[72vh] lg:max-h-none lg:flex-1 lg:min-h-0"></div>
+        <!-- Area Tabel / Kartu Utama -->
+        <div id="table-area" class="bg-white border border-slate-200/90 rounded-2xl shadow-sm overflow-x-auto touch-scroll relative lg:flex-1 lg:min-h-0"></div>
       </main>
 
-      <!-- PANEL SAMPING KANAN: PANEL PANTAUAN LIVE (TETAP TERLIHAT SAAT TABEL DI-SCROLL) -->
-      <aside id="right-panel" class="w-80 xl:w-96 shrink-0 border-l border-slate-200 bg-white overflow-y-auto p-3.5 space-y-3 shadow-inner hidden lg:block">
+      <!-- Backdrop Drawer Panel Pantauan (Khusus HP & Tablet) -->
+      <div id="right-panel-backdrop" onclick="toggleRightPanel(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-40 hidden lg:hidden"></div>
+
+      <!-- PANEL SAMPING KANAN: DRAWER GESER DI HP/TAB, DOCKED SIDEBAR DI DESKTOP -->
+      <aside id="right-panel" class="fixed inset-y-0 right-0 z-50 w-[88vw] max-w-sm translate-x-full lg:translate-x-0 lg:static lg:z-auto lg:w-80 xl:w-96 shrink-0 border-l border-slate-200 bg-white overflow-y-auto p-4 space-y-3 shadow-2xl lg:shadow-inner">
         <!-- Diisi otomatis oleh JS -->
       </aside>
     </div>
@@ -456,7 +491,29 @@
     </div>
   </div>
 
-  <!-- Modal Sinkronisasi (hosting sendiri) -->
+  <!-- Gerbang masuk SIKDES (sinkronisasi hosting sendiri) -->
+  <div id="auth-overlay" class="fixed inset-0 z-[100] hidden items-center justify-center p-4" style="background:#F3F0E8">
+    <div class="w-full max-w-sm rounded-2xl border p-6 shadow-xl" style="background:#FBF9F4;border-color:#d8d2c4;color:#17191C">
+      <h1 class="text-lg font-extrabold" style="color:#1B3A4B">SIKDES Desa Menongo</h1>
+      <p id="auth-desc" class="mt-1 text-xs" style="color:#5E615A">Masuk dengan email dan kata sandi SIKDES Bos.</p>
+      <div class="mt-4 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Email</label>
+          <input id="auth-email" type="email" autocomplete="username" class="w-full rounded-lg border px-3 py-2 text-sm" style="border-color:#c9c2b2" placeholder="email Bos" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Kata sandi</label>
+          <input id="auth-password" type="password" autocomplete="current-password" class="w-full rounded-lg border px-3 py-2 text-sm" style="border-color:#c9c2b2" />
+        </div>
+      </div>
+      <p id="auth-error" class="mt-3 hidden text-xs font-semibold text-rose-700"></p>
+      <button id="auth-submit" class="mt-4 w-full rounded-lg py-2.5 text-sm font-bold text-white" style="background:#1B3A4B">Masuk</button>
+      <button id="auth-register" class="mt-2 w-full rounded-lg py-2 text-xs font-bold border" style="border-color:#c9c2b2;color:#1B3A4B">Pertama kali? Buat akun dengan email di atas</button>
+      <p class="mt-3 text-[11px]" style="color:#5E615A">Data tersimpan di Firebase milik Bos dan tersinkron antarperangkat sesudah masuk.</p>
+    </div>
+  </div>
+
+  <!-- Modal Sinkronisasi Firebase -->
   <div id="modal-sync" class="modal-backdrop fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-xl max-w-md w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b pb-2">
@@ -640,50 +697,50 @@
   </div>
 
   <!-- Modal Pengaturan Cetak Resmi -->
-  <div id="modal-print" class="modal-backdrop fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+  <div id="modal-print" class="modal-backdrop fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b pb-2">
         <h3 class="font-bold text-slate-800 text-sm">🖨️ Pratinjau &amp; Pengaturan Cetak Resmi</h3>
-        <button onclick="closeModal('modal-print')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        <button onclick="closeModal('modal-print')" class="text-slate-400 hover:text-slate-700 font-bold px-2 py-1">✕</button>
       </div>
-      <div class="grid grid-cols-2 gap-3 text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         <div>
           <label class="block font-semibold text-slate-600 mb-1">Ukuran Kertas</label>
-          <select id="prt-paper" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+          <select id="prt-paper" class="w-full px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300 bg-white">
             <option value="A4">A4 (210mm × 297mm)</option>
             <option value="F4">F4 / Folio (215mm × 330mm)</option>
           </select>
         </div>
         <div>
           <label class="block font-semibold text-slate-600 mb-1">Orientasi</label>
-          <select id="prt-orient" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+          <select id="prt-orient" class="w-full px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300 bg-white">
             <option value="portrait">Portrait (Tegak)</option>
             <option value="landscape">Landscape (Mendatar)</option>
           </select>
         </div>
         <div>
           <label class="block font-semibold text-slate-600 mb-1">Nomor Perdes / Lampiran</label>
-          <input id="prt-nomor" type="text" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300" />
+          <input id="prt-nomor" type="text" class="w-full px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300" />
         </div>
         <div>
           <label class="block font-semibold text-slate-600 mb-1">Tempat &amp; Tanggal TTD</label>
-          <input id="prt-tgl" type="text" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300" />
+          <input id="prt-tgl" type="text" class="w-full px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300" />
         </div>
         <div>
           <label class="block font-semibold text-slate-600 mb-1">Nama Kepala Desa (TTD Kanan)</label>
-          <input id="prt-kades" type="text" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300" />
+          <input id="prt-kades" type="text" class="w-full px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300" />
         </div>
         <div>
           <label class="block font-semibold text-slate-600 mb-1">Ketua BPD / Kaur (TTD Kiri)</label>
-          <input id="prt-bpd" type="text" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300" />
+          <input id="prt-bpd" type="text" class="w-full px-2.5 py-2 sm:py-1.5 rounded-lg border border-slate-300" />
         </div>
-        <div class="col-span-2 space-y-2">
+        <div class="sm:col-span-2 space-y-2">
           <label class="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
-            <input id="prt-show-vol" type="checkbox" checked class="rounded text-emerald-700" />
+            <input id="prt-show-vol" type="checkbox" checked class="rounded text-emerald-700 w-4 h-4" />
             Tampilkan kolom <strong>Volume</strong> pada hasil cetak (Pagu / Rancangan / APBDes / P-APBDes)
           </label>
           <label class="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
-            <input id="prt-hide-zero" type="checkbox" checked class="rounded text-emerald-700" />
+            <input id="prt-hide-zero" type="checkbox" checked class="rounded text-emerald-700 w-4 h-4" />
             Sembunyikan baris bernilai Rp 0 pada hasil cetak
           </label>
           <div id="prt-tip-box" class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
@@ -692,9 +749,52 @@
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeModal('modal-print')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+        <button onclick="closeModal('modal-print')" class="px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
         <button onclick="executePrint()" class="px-5 py-2 rounded-lg text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm">
           🖨️ Cetak / Simpan PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Menu Cepat Mobile (< md) -->
+  <div id="modal-mobile-menu" class="modal-backdrop fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3 max-h-[88vh] overflow-y-auto">
+      <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mb-1 sm:hidden"></div>
+      <div class="flex items-center justify-between border-b pb-2.5">
+        <div>
+          <h3 class="font-extrabold text-slate-900 text-sm">☰ Menu SIKDES</h3>
+          <p id="mobile-sync-status" class="text-[11px] text-slate-500 mt-0.5">Status penyimpanan lokal / cloud</p>
+        </div>
+        <button onclick="closeModal('modal-mobile-menu')" class="text-slate-400 hover:text-slate-700 font-bold px-2 py-1 text-base">✕</button>
+      </div>
+      <div class="grid grid-cols-1 gap-2 text-xs">
+        <button onclick="closeModal('modal-mobile-menu'); openKodeRekModal();" class="w-full flex items-center gap-3 p-3 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-950 font-bold text-left">
+          <span class="text-lg">📘</span>
+          <div><div>Acuan Kode Rekening (SE DPMD 2026)</div><div class="text-[10px] font-normal text-teal-700">Cari, salin, atau tambah kode rekening baru</div></div>
+        </button>
+        <button onclick="closeModal('modal-mobile-menu'); openSyncModal();" class="w-full flex items-center gap-3 p-3 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-950 font-bold text-left">
+          <span class="text-lg">☁️</span>
+          <div><div>Sinkronisasi Firebase</div><div class="text-[10px] font-normal text-sky-700">Data tersimpan di Firebase milik Bos</div></div>
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="closeModal('modal-mobile-menu'); exportBackupJSON();" class="flex items-center justify-center gap-2 p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800">
+            <span>💾</span><span>Backup JSON</span>
+          </button>
+          <button onclick="closeModal('modal-mobile-menu'); document.getElementById('file-restore').click();" class="flex items-center justify-center gap-2 p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800">
+            <span>📂</span><span>Muat Backup</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="closeModal('modal-mobile-menu'); openProfileModal();" class="flex items-center justify-center gap-2 p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800">
+            <span>⚙️</span><span>Profil Desa</span>
+          </button>
+          <button onclick="closeModal('modal-mobile-menu'); openRenameYearModal();" class="flex items-center justify-center gap-2 p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-bold text-slate-800">
+            <span>✏️</span><span>Ubah Tahun</span>
+          </button>
+        </div>
+        <button onclick="closeModal('modal-mobile-menu'); openAddYearModal();" class="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold">
+          <span>📅</span><span>+ Tambah Tahun Anggaran Baru</span>
         </button>
       </div>
     </div>
@@ -775,7 +875,7 @@
   <div id="toast-container" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2"></div>
 
   <!-- =====================================================================
-       SCRIPT UTAMA (DATA, UI, CETAK, PENCAIRAN, LOCALSTORAGE + SINKRONISASI HOSTING SENDIRI)
+       SCRIPT UTAMA (DATA, UI, CETAK, PENCAIRAN, LOCALSTORAGE + FIREBASE)
        ===================================================================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -789,6 +889,7 @@
       "messagingSenderId": "66417928110",
       "appId": "1:66417928110:web:37e4d515eb9215289d0a3f"
 };
+
 
 
     // =========================================================================
@@ -940,7 +1041,9 @@
 
     // Data awal pendapatan desa (tanpa baris INFO 1.2.4.1)
     function buildPendapatan(yr) { return []; }
+
     function buildPembiayaan(yr) { return []; }
+
     function buildBelanja(yr) { return []; }
 
     function buildRkpFromSource(sourceYearObj, opts = {}) {
@@ -1038,16 +1141,18 @@
     }
 
     function createInitialDB() {
-      const emptyYear = (year) => ({
-        year,
+      const b26 = { pendapatan: buildPendapatan(2026), pembiayaan: buildPembiayaan(2026), belanja: buildBelanja(2026) };
+      const b27 = { pendapatan: buildPendapatan(2027), pembiayaan: buildPembiayaan(2027), belanja: buildBelanja(2027) };
+      const yr2026 = {
+        year: 2026,
         rkpdes: [],
-        rancangan: { pendapatan: [], pembiayaan: [], belanja: [] },
-        apbdes: { pendapatan: [], pembiayaan: [], belanja: [] },
-        apbdesMeta: { nomorPerdes: '...', tahunPerdes: String(year), tentang: `Anggaran Pendapatan dan Belanja Desa (APBDesa) Tahun Anggaran ${year}`, tanggalPenetapan: '' },
+        rancangan: deepClone(b26),
+        apbdes: deepClone(b26),
+        apbdesMeta: { nomorPerdes: '04', tahunPerdes: '2026', tentang: 'Anggaran Pendapatan dan Belanja Desa (APBDesa) Tahun Anggaran 2026', tanggalPenetapan: '30 Desember 2025' },
         perubahanPatch: createEmptyPerubahanPatch(),
-        perubahanMeta: { nomorPerdes: '...', tanggalMusdes: '', dasarPerubahan: '' },
-        pencairan: createEmptyPencairan(),
-      });
+        perubahanMeta: { nomorPerdes: '08', tanggalMusdes: '', dasarPerubahan: 'Penyesuaian pagu & pergeseran kegiatan' },
+        pencairan: buildPencairan2026(),
+      };
       return {
         updatedAt: Date.now(),
         profile: {
@@ -1058,7 +1163,19 @@
           ketuaBpd: 'Ketua BPD Desa Menongo',
           kaurKeuangan: 'Kaur Keuangan Desa Menongo',
         },
-        years: { 2026: emptyYear(2026), 2027: emptyYear(2027) },
+        years: {
+          2026: yr2026,
+          2027: {
+            year: 2027,
+            rkpdes: buildRkpFromSource(yr2026, { stage: 'apbdes', valMode: 'all', skipZero: false }),
+            rancangan: deepClone(b27),
+            apbdes: deepClone(b27),
+            apbdesMeta: { nomorPerdes: '...', tahunPerdes: '2027', tentang: 'Anggaran Pendapatan dan Belanja Desa (APBDesa) Tahun Anggaran 2027', tanggalPenetapan: 'Desember 2026' },
+            perubahanPatch: createEmptyPerubahanPatch(),
+            perubahanMeta: { nomorPerdes: '...', tanggalMusdes: '', dasarPerubahan: '' },
+            pencairan: createEmptyPencairan(),
+          },
+        },
       };
     }
 
@@ -1139,7 +1256,7 @@
     }
 
     // =========================================================================
-    // 3. STATE & SINKRONISASI HOSTING SENDIRI
+    // 3. STATE & FIREBASE CLOUD SYNC + LOCALSTORAGE
     // =========================================================================
     let db = null;
     try {
@@ -1148,20 +1265,6 @@
     } catch (e) {
       db = createInitialDB();
     }
-
-    const state = {
-      activeYear: Object.keys(db.years).map(Number).includes(2026) ? 2026 : Number(Object.keys(db.years)[0]),
-      activeStage: 'pencairan',
-      paguCompareYear: 2026,
-      rkpRefYear: null,
-      pencairanSubTab: 'bulanan',
-      pencairanSumber: 'DD',
-      search: '',
-      filterSumber: 'ALL',
-      filterBidang: 'ALL',
-      hideZero: false,
-      replaceId: null,
-    };
 
     // Sinkronisasi Firebase (Firestore) milik Bos. Dokumen workspaces/{uid}
     // hanya bisa dibaca/ditulis pemiliknya menurut aturan keamanan Firestore.
@@ -1178,6 +1281,8 @@
       if (dot) dot.className = `w-2 h-2 rounded-full ${status === 'ok' ? 'bg-emerald-400' : status === 'saving' ? 'bg-amber-400 animate-pulse' : status === 'error' ? 'bg-rose-400' : 'bg-slate-400'}`;
       if (label) label.textContent = text;
       if (box) box.innerHTML = `Status: <strong>${text}</strong>${serverVersion !== null ? ` &bull; versi data server ${serverVersion}` : ''}${fbUser ? ` &bull; masuk sebagai ${fbUser.email}` : ''}`;
+      const mobStatus = document.getElementById('mobile-sync-status');
+      if (mobStatus) mobStatus.textContent = `Status: ${text}`;
       const conflictBox = document.getElementById('sync-conflict-box');
       if (conflictBox) conflictBox.classList.toggle('hidden', !conflictServer);
     }
@@ -1421,40 +1526,46 @@
       return { pendGroup, totalPendapatan, totalSilpa, totalOut, pembiayaanNetto, danaTersedia, totalBelanja, belBidang, sisa, danaPerSumber, sisaPerSumber };
     }
 
-    function getActiveBudgetObj() {
-      const y = db.years[state.activeYear];
-      if (state.activeStage === 'perubahan') return getResolvedPerubahan(y);
-      if (state.activeStage === 'apbdes') return y.apbdes;
-      return y.rancangan;
-    }
-
-    // =========================================================================
-    // 5. RENDER HEADER, PIPELINE, PANEL KANAN LIVE, TABEL UTAMA
-    // =========================================================================
     function renderAll(shouldSave = true) {
       document.getElementById('hdr-desa').textContent = db.profile.namaDesa;
-      document.getElementById('hdr-sub').textContent = `Kec. ${db.profile.kecamatan}, Kab. ${db.profile.kabupaten} • Kades: ${db.profile.kepalaDesa}`;
-
+      document.getElementById('hdr-sub').textContent = `Kec. ${db.profile.kecamatan}, Kab. ${db.profile.kabupaten} \u2022 Kades: ${db.profile.kepalaDesa}`;
       const yrs = getSortedYears();
       document.getElementById('hdr-year-select').innerHTML = yrs.map((y) => `<option value="${y}" class="text-slate-900" ${y === state.activeYear ? 'selected' : ''}>${y}</option>`).join('');
 
-      // Mode layout: sticky table header terkunci di semua tahap!
+      // Mode layout responsif: Drawer di HP/Tablet (< lg), Sidebar di Desktop (>= lg)
       const rightPanel = document.getElementById('right-panel');
+      const backdrop = document.getElementById('right-panel-backdrop');
+      const mobileStrip = document.getElementById('mobile-summary-strip');
       const filterBar = document.getElementById('filter-bar');
       const mainPane = document.getElementById('main-scroll-pane');
       const tableArea = document.getElementById('table-area');
+      const btnPanel = document.getElementById('btn-toggle-panel');
+
       if (state.activeStage === 'pencairan') {
         rightPanel.classList.add('hidden');
-        rightPanel.classList.remove('lg:block');
+        if (backdrop) backdrop.classList.add('hidden');
+        if (mobileStrip) mobileStrip.classList.add('hidden');
+        if (btnPanel) btnPanel.classList.add('hidden');
         filterBar.classList.add('hidden');
-        mainPane.className = 'flex-1 min-w-0 flex flex-col gap-2.5 p-3 sm:p-4 overflow-y-auto';
+        mainPane.className = 'flex-1 min-w-0 flex flex-col gap-2.5 p-2.5 sm:p-4 lg:overflow-y-auto';
         tableArea.className = 'bg-white border border-slate-200/90 rounded-2xl shadow-sm overflow-visible';
       } else {
         rightPanel.classList.remove('hidden');
-        rightPanel.classList.add('lg:block');
+        if (mobileStrip) mobileStrip.classList.remove('hidden');
+        if (btnPanel) btnPanel.classList.remove('hidden');
         filterBar.classList.remove('hidden');
-        mainPane.className = 'flex-1 min-w-0 flex flex-col gap-2.5 p-3 sm:p-4 overflow-y-auto lg:overflow-hidden';
-        tableArea.className = 'bg-white border border-slate-200/90 rounded-2xl shadow-sm overflow-auto relative max-h-[72vh] lg:max-h-none lg:flex-1 lg:min-h-0';
+        mainPane.className = 'flex-1 min-w-0 flex flex-col gap-2.5 p-2.5 sm:p-4 lg:overflow-hidden';
+        tableArea.className = state.viewMode === 'card'
+          ? 'bg-transparent rounded-2xl overflow-y-auto lg:flex-1 lg:min-h-0'
+          : 'bg-white border border-slate-200/90 rounded-2xl shadow-sm overflow-auto touch-scroll relative max-h-[70vh] lg:max-h-none lg:flex-1 lg:min-h-0';
+      }
+
+      // Sinkronkan tombol viewMode (Kartu vs Tabel)
+      const btnCard = document.getElementById('btn-view-card');
+      const btnTable = document.getElementById('btn-view-table');
+      if (btnCard && btnTable) {
+        btnCard.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${state.viewMode === 'card' ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-600 hover:bg-white'}`;
+        btnTable.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${state.viewMode === 'table' ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-600 hover:bg-white'}`;
       }
 
       renderPipeline();
@@ -1480,8 +1591,8 @@
 
         stages.forEach((st, sIdx) => {
           const active = state.activeYear === yr && state.activeStage === st.key;
-          html += `<button onclick="selectStage(${yr}, '${st.key}')"
-            class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap ${
+          html += `<button data-active-stage="${active ? '1' : '0'}" onclick="selectStage(${yr}, '${st.key}')"
+            class="px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs sm:text-[11px] font-bold transition whitespace-nowrap ${
               active ? 'bg-gradient-to-b from-emerald-600 to-emerald-800 text-white shadow-sm ring-1 ring-emerald-700' : 'bg-white hover:bg-emerald-50 hover:text-emerald-900 text-slate-700 border border-slate-200/90'
             }">
             ${st.short} ${yr}
@@ -1490,12 +1601,18 @@
         });
 
         if (yrs.length > 1) {
-          html += `<button onclick="deleteYear(${yr})" title="Hapus Tahun ${yr}" class="ml-0.5 text-slate-400 hover:text-rose-600 text-[10px] font-bold px-1">✕</button>`;
+          html += `<button onclick="deleteYear(${yr})" title="Hapus Tahun ${yr}" class="ml-0.5 text-slate-400 hover:text-rose-600 text-[11px] font-bold px-1.5 py-1">✕</button>`;
         }
         html += `</div>`;
         if (idx < yrs.length - 1) html += `<span class="text-emerald-600 font-bold text-xs shrink-0">→</span>`;
       });
       container.innerHTML = html;
+
+      // Pastikan tahap yang sedang aktif otomatis terlihat di tengah bar saat di HP/Tablet
+      const activeBtn = container.querySelector('[data-active-stage="1"]');
+      if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+        activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
     }
 
     function renderStageHeader() {
@@ -1551,9 +1668,16 @@
       }
       if (st === 'pencairan') {
         actions += `
-          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs border border-slate-200">
-            <button onclick="state.pencairanSubTab='bulanan'; renderStageHeader(); renderTableArea();" class="px-3 py-1 rounded-lg font-bold transition ${state.pencairanSubTab === 'bulanan' ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-700 hover:bg-white'}">📅 Pencairan Bulanan &amp; Tahap</button>
-            <button onclick="state.pencairanSubTab='fokus'; renderStageHeader(); renderTableArea();" class="px-3 py-1 rounded-lg font-bold transition ${state.pencairanSubTab === 'fokus' ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-700 hover:bg-white'}">🎯 Fokus Penggunaan DD</button>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs border border-slate-200">
+              <button onclick="state.pencairanSubTab='bulanan'; renderStageHeader(); renderTableArea();" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg font-bold transition ${state.pencairanSubTab === 'bulanan' ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-700 hover:bg-white'}">📅 Bulanan &amp; Tahap</button>
+              <button onclick="state.pencairanSubTab='fokus'; renderStageHeader(); renderTableArea();" class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg font-bold transition ${state.pencairanSubTab === 'fokus' ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-700 hover:bg-white'}">🎯 Fokus DD</button>
+            </div>
+            ${state.pencairanSubTab === 'bulanan' ? `
+              <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200">
+                <button onclick="setViewMode('card')" class="px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold transition ${state.viewMode === 'card' ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-600 hover:bg-white'}">📱 Kartu</button>
+                <button onclick="setViewMode('table')" class="px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold transition ${state.viewMode === 'table' ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-600 hover:bg-white'}">📋 Matriks</button>
+              </div>` : ''}
           </div>`;
       }
 
@@ -1579,10 +1703,12 @@
 
     function renderRightPanel() {
       const panel = document.getElementById('right-panel');
+      const mobStrip = document.getElementById('mobile-summary-strip');
       if (state.activeStage === 'pencairan') return;
       const y = db.years[state.activeYear];
       const st = state.activeStage;
       const isPerubahan = st === 'perubahan';
+      const drawerCloseBtn = `<button onclick="toggleRightPanel(false)" class="lg:hidden px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">✕ Tutup</button>`;
 
       if (st === 'rkpdes') {
         const refYr = state.rkpRefYear && db.years[state.rkpRefYear] ? state.rkpRefYear : (db.years[y.year - 1] ? y.year - 1 : y.year);
@@ -1595,8 +1721,20 @@
           if (usulBySumber[it.sumber] !== undefined) usulBySumber[it.sumber] += v;
         });
         const selisihPagu = refSum.danaTersedia - totalAll;
+        if (mobStrip) {
+          mobStrip.innerHTML = `
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+              <div><span class="text-[10px] text-slate-500 block">Usulan RKP ${y.year}</span><strong class="tabular-nums text-emerald-900">Rp ${formatRp(totalAll)}</strong></div>
+              <div><span class="text-[10px] text-slate-500 block">Sisa vs Pagu ${refYr}</span><strong class="tabular-nums ${selisihPagu < 0 ? 'text-rose-600' : 'text-sky-700'}">Rp ${formatRp(selisihPagu)}</strong></div>
+            </div>
+            <button onclick="toggleRightPanel(true)" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-700 text-white font-bold text-[11px] shadow-sm">📊 Rincian</button>
+          `;
+        }
         panel.innerHTML = `
-          <div class="text-xs font-extrabold text-emerald-900 uppercase tracking-wider border-b pb-2">📊 Pantauan RKPDes ${y.year}</div>
+          <div class="flex items-center justify-between border-b pb-2">
+            <span class="text-xs font-extrabold text-emerald-900 uppercase tracking-wider">📊 Pantauan RKPDes ${y.year}</span>
+            ${drawerCloseBtn}
+          </div>
           <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-semibold">
             📌 Acuan Pagu Indikatif: TA ${refYr} (Rp ${formatRp(refSum.danaTersedia)})
           </div>
@@ -1612,7 +1750,7 @@
                 const paguS = refSum.danaPerSumber[s] || 0;
                 const sisaS = paguS - usulBySumber[s];
                 const cls = sisaS === 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : sisaS < 0 ? 'bg-rose-50 border-rose-300 text-rose-800 font-bold' : 'bg-sky-50 border-sky-200 text-sky-900';
-                return `<div class="flex justify-between px-2 py-1 rounded border ${cls}">
+                return `<div class="flex justify-between px-2 py-1.5 rounded border ${cls}">
                   <span class="font-semibold">${s}</span>
                   <span class="tabular-nums font-bold">${formatRp(sisaS)}</span>
                 </div>`;
@@ -1625,6 +1763,20 @@
       const sum = computeSummary(getActiveBudgetObj(), isPerubahan);
       const isBalanced = sum.sisa === 0;
       const isMinus = sum.sisa < 0;
+
+      if (mobStrip) {
+        const badgeCls = isBalanced ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : isMinus ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-amber-100 text-amber-900 border-amber-300';
+        const badgeTxt = isBalanced ? '✅ Rp 0' : isMinus ? `🚨 ${formatRp(sum.sisa)}` : `⚠️ ${formatRp(sum.sisa)}`;
+        mobStrip.innerHTML = `
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+            <div><span class="text-[10px] text-slate-500 block">Dana Tersedia</span><strong class="tabular-nums text-slate-800">Rp ${formatRp(sum.danaTersedia)}</strong></div>
+            <div><span class="text-[10px] text-slate-500 block">Total Belanja</span><strong class="tabular-nums text-slate-800">Rp ${formatRp(sum.totalBelanja)}</strong></div>
+            <span class="px-2 py-0.5 rounded-lg border font-extrabold text-[11px] tabular-nums ${badgeCls}">Sisa: ${badgeTxt}</span>
+          </div>
+          <button onclick="toggleRightPanel(true)" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-700 text-white font-bold text-[11px] shadow-sm">📊 Sumber</button>
+        `;
+      }
+
       const statusBadge = isBalanced
         ? `<div class="p-3 rounded-xl bg-emerald-600 text-white text-center shadow-sm"><div class="text-[11px] opacity-90">Status Keseimbangan</div><div class="text-sm font-extrabold mt-0.5">✅ SEIMBANG (Rp 0)</div></div>`
         : isMinus
@@ -1633,8 +1785,11 @@
 
       panel.innerHTML = `
         <div class="flex items-center justify-between border-b pb-2">
-          <span class="text-xs font-extrabold text-emerald-900 uppercase tracking-wider">📊 Pantauan Live ${y.year}</span>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${isPerubahan ? 'P-APBDes' : st.toUpperCase()}</span>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-extrabold text-emerald-900 uppercase tracking-wider">📊 Pantauan Live ${y.year}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${isPerubahan ? 'P-APBDes' : st.toUpperCase()}</span>
+          </div>
+          ${drawerCloseBtn}
         </div>
         ${statusBadge}
         <div class="space-y-1.5 text-xs">
@@ -1652,7 +1807,7 @@
             ${SUMBER_LIST.map((s) => {
               const v = sum.sisaPerSumber[s];
               const cls = v === 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : v < 0 ? 'bg-rose-50 border-rose-300 text-rose-800 font-extrabold' : 'bg-sky-50 border-sky-200 text-sky-900';
-              return `<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg border ${cls}"><span class="font-semibold">${SUMBER_LABELS[s]}</span><span class="tabular-nums font-bold">${formatRp(v)}</span></div>`;
+              return `<div class="flex items-center justify-between px-2.5 py-2 rounded-lg border ${cls}"><span class="font-semibold">${SUMBER_LABELS[s]}</span><span class="tabular-nums font-bold">${formatRp(v)}</span></div>`;
             }).join('')}
           </div>
         </div>
@@ -1660,7 +1815,7 @@
     }
 
     // =========================================================================
-    // 6. RENDER TABEL UTAMA PER TAHAP
+    // 6. RENDER TABEL / KARTU UTAMA PER TAHAP
     // =========================================================================
     function matchFilters(it, valForZero) {
       if (state.filterSumber !== 'ALL' && it.sumber !== state.filterSumber) return false;
@@ -1675,11 +1830,386 @@
     function renderTableArea() {
       const area = document.getElementById('table-area');
       const st = state.activeStage;
-      if (st === 'pagu') area.innerHTML = buildPaguHTML();
-      else if (st === 'rkpdes') area.innerHTML = buildRkpdesHTML();
-      else if (st === 'perubahan') area.innerHTML = buildPerubahanHTML();
+      const isCard = state.viewMode === 'card';
+      if (st === 'pagu') area.innerHTML = isCard ? buildPaguCardsHTML() : buildPaguHTML();
+      else if (st === 'rkpdes') area.innerHTML = isCard ? buildRkpdesCardsHTML() : buildRkpdesHTML();
+      else if (st === 'perubahan') area.innerHTML = isCard ? buildPerubahanCardsHTML() : buildPerubahanHTML();
       else if (st === 'pencairan') area.innerHTML = state.pencairanSubTab === 'fokus' ? buildFokusDDHTML() : buildPencairanBulananHTML();
-      else area.innerHTML = buildBudgetHTML(st === 'rancangan');
+      else area.innerHTML = isCard ? buildBudgetCardsHTML(st === 'rancangan') : buildBudgetHTML(st === 'rancangan');
+    }
+
+    // --- MODE KARTU RESPONSIF (KHUSUS HP & TABLET) ---
+    function buildPaguCardsHTML() {
+      const y = db.years[state.activeYear];
+      const b = y.rancangan;
+      const cmpB = db.years[state.paguCompareYear] ? db.years[state.paguCompareYear].apbdes : null;
+      const sum = computeSummary(b, false);
+      const getCmp = (lk, it) => {
+        if (!cmpB) return 0;
+        const f = (cmpB[lk] || []).find((x) => x.id === it.id || x.kode === it.kode || x.uraian === it.uraian);
+        return f ? Number(f.jumlah) || 0 : 0;
+      };
+
+      let html = `<div class="space-y-3 pb-4">`;
+      PEND_GROUPS.forEach((grp) => {
+        const items = b.pendapatan.filter((it) => it.kelompok === grp.id && matchFilters(it, it.jumlah));
+        html += `<div class="bg-slate-800 text-white rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+          <div>
+            <div class="text-[10px] text-emerald-300 font-mono font-bold">${grp.id} • PENDAPATAN</div>
+            <div class="text-xs font-extrabold">${grp.nama}</div>
+            <div class="text-xs font-bold text-emerald-300 tabular-nums mt-0.5">Subtotal: Rp ${formatRp(sum.pendGroup[grp.id])}</div>
+          </div>
+          <button onclick="addPendapatanRow('${grp.id}','${grp.defaultSumber}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0">+ Rincian</button>
+        </div>`;
+
+        items.forEach((it) => {
+          const prevAmt = getCmp('pendapatan', it);
+          html += `<div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <input class="w-20 px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 font-mono text-xs font-bold text-slate-700" value="${esc(it.kode)}" onchange="editBudgetText('rancangan','pendapatan','${it.id}','kode',this.value)" />
+                <select class="text-xs border border-emerald-200 bg-emerald-50 text-emerald-900 rounded-lg px-2 py-1 font-bold" onchange="editBudgetItem('rancangan','pendapatan','${it.id}','sumber',this.value)">${SUMBER_LIST.map((s) => `<option value="${s}" ${it.sumber === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+              </div>
+              <button onclick="deleteBudgetItem('rancangan','pendapatan','${it.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">🗑️ Hapus</button>
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase">Uraian Pendapatan</label>
+              <input class="w-full mobile-card-input mt-0.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-emerald-600 outline-none font-semibold text-slate-800" value="${esc(it.uraian)}" onchange="editBudgetText('rancangan','pendapatan','${it.id}','uraian',this.value)" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] font-bold text-slate-400 uppercase">Volume</label>
+                <input class="vol-input mobile-card-input mt-0.5" value="${esc(it.volume)}" onchange="editBudgetText('rancangan','pendapatan','${it.id}','volume',this.value)" />
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-emerald-700 uppercase">Pagu ${y.year} (Rp)</label>
+                <input inputmode="numeric" class="num-input mobile-card-input mt-0.5 font-extrabold text-slate-900" value="${formatRp(it.jumlah)}" onfocus="this.value=${Number(it.jumlah)||0}" onblur="editBudgetItem('rancangan','pendapatan','${it.id}','jumlah',parseNum(this.value))" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] bg-slate-50 px-2.5 py-1.5 rounded-xl text-slate-600">
+              <span>Pembanding TA ${state.paguCompareYear}:</span>
+              <strong class="tabular-nums">Rp ${formatRp(prevAmt)}</strong>
+            </div>
+            <input type="text" class="ket-input mobile-card-input" placeholder="Tambah keterangan..." value="${esc(it.ket)}" onchange="editBudgetText('rancangan','pendapatan','${it.id}','ket',this.value)" />
+          </div>`;
+        });
+      });
+
+      html += `<div class="bg-emerald-900 text-white rounded-2xl px-3.5 py-2.5 shadow-sm">
+        <div class="text-[10px] text-emerald-300 font-mono font-bold">3.1 • PENERIMAAN PEMBIAYAAN</div>
+        <div class="text-xs font-extrabold">SiLPA MASUK TAHUN ${y.year}</div>
+      </div>`;
+      b.pembiayaan.filter((x) => x.kelompok === '3.1' && matchFilters(x, x.jumlah)).forEach((it) => {
+        html += `<div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-slate-500">${esc(it.kode)} • ${esc(it.uraian)}</span>
+            <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-xs font-bold text-slate-700">${esc(it.sumber)}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase">TA ${state.paguCompareYear}</label>
+              <div class="py-2 px-2.5 rounded-xl bg-slate-50 text-right tabular-nums font-semibold text-xs text-slate-600 mt-0.5">Rp ${formatRp(getCmp('pembiayaan', it))}</div>
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-emerald-700 uppercase">SiLPA ${y.year} (Rp)</label>
+              <input inputmode="numeric" class="num-input mobile-card-input mt-0.5 font-extrabold" value="${formatRp(it.jumlah)}" onfocus="this.value=${Number(it.jumlah)||0}" onblur="editBudgetItem('rancangan','pembiayaan','${it.id}','jumlah',parseNum(this.value))" />
+            </div>
+          </div>
+        </div>`;
+      });
+      html += `</div>`;
+      return html;
+    }
+
+    function buildRkpdesCardsHTML() {
+      const y = db.years[state.activeYear];
+      const refYr = state.rkpRefYear && db.years[state.rkpRefYear] ? state.rkpRefYear : (db.years[y.year - 1] ? y.year - 1 : y.year);
+      const refBudget = db.years[refYr] ? getResolvedPerubahan(db.years[refYr]) : null;
+      const getRefAmt = (it) => {
+        if (it.paguLalu !== undefined && it.paguLalu !== null) return Number(it.paguLalu) || 0;
+        if (!refBudget) return 0;
+        const f = (refBudget.belanja || []).find((x) => x.kode === it.kode || x.uraian.toLowerCase() === String(it.uraian || '').toLowerCase());
+        return f ? Number(f.jumlahPerubahan) || 0 : 0;
+      };
+
+      let html = `<div class="space-y-3 pb-4">`;
+      BIDANG_LIST.forEach((bid) => {
+        if (state.filterBidang !== 'ALL' && state.filterBidang !== bid.id) return;
+        const items = (y.rkpdes || []).filter((it) => it.bidang === bid.id && matchFilters(it, it.biaya));
+        const subRkp = items.reduce((a, b) => a + (Number(b.biaya) || 0), 0);
+
+        html += `<div class="bg-slate-800 text-white rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+          <div class="min-w-0">
+            <div class="text-[10px] text-emerald-300 font-mono font-bold">BIDANG ${bid.kode}</div>
+            <div class="text-xs font-extrabold leading-snug">${bid.nama}</div>
+            <div class="text-xs font-bold text-emerald-300 tabular-nums mt-0.5">Total: Rp ${formatRp(subRkp)} (${items.length} keg)</div>
+          </div>
+          <button onclick="addRkpRow('${bid.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0">+ Keg</button>
+        </div>`;
+
+        if (items.length === 0) {
+          html += `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-4 text-center text-xs text-slate-400">Belum ada kegiatan pada bidang ${bid.kode}.</div>`;
+        } else {
+          items.forEach((it) => {
+            const pLalu = getRefAmt(it);
+            html += `<div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <input class="w-20 px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 font-mono text-xs font-bold text-slate-700" value="${esc(it.kode)}" onchange="editRkpText('${it.id}','kode',this.value)" />
+                  <select class="text-xs border border-emerald-200 bg-emerald-50 text-emerald-900 rounded-lg px-2 py-1 font-bold" onchange="editRkp('${it.id}','sumber',this.value)">${SUMBER_LIST.map((s) => `<option value="${s}" ${it.sumber === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button onclick="editRkp('${it.id}','biaya',${pLalu})" class="px-2 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 text-[11px] font-bold">= Lalu</button>
+                  <button onclick="editRkp('${it.id}','biaya',0)" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">0</button>
+                  <button onclick="deleteRkp('${it.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">🗑️</button>
+                </div>
+              </div>
+              <input class="w-full mobile-card-input rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-emerald-600 outline-none font-bold text-slate-800" value="${esc(it.uraian)}" onchange="editRkpText('${it.id}','uraian',this.value)" />
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-[10px] font-bold text-slate-400 uppercase">Lokasi / Dusun</label>
+                  <input class="w-full mobile-card-input mt-0.5 rounded-xl border border-slate-200 bg-white outline-none text-slate-700" value="${esc(it.lokasi)}" onchange="editRkpText('${it.id}','lokasi',this.value)" />
+                </div>
+                <div>
+                  <label class="text-[10px] font-bold text-slate-400 uppercase">Volume</label>
+                  <input class="vol-input mobile-card-input mt-0.5" value="${esc(it.volume)}" onchange="editRkpText('${it.id}','volume',this.value)" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-[10px] font-bold text-slate-400 uppercase">Pagu TA ${refYr}</label>
+                  <div class="py-2 px-2.5 rounded-xl bg-slate-50 text-right tabular-nums font-semibold text-xs text-slate-500 mt-0.5 border border-slate-100">Rp ${formatRp(pLalu)}</div>
+                </div>
+                <div>
+                  <label class="text-[10px] font-bold text-emerald-700 uppercase">Pagu RKP ${y.year} (Rp)</label>
+                  <input inputmode="numeric" class="num-input mobile-card-input mt-0.5 font-extrabold text-slate-900" value="${formatRp(it.biaya)}" onfocus="this.value=${Number(it.biaya)||0}" onblur="editRkp('${it.id}','biaya',parseNum(this.value))" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <select class="mobile-card-input rounded-xl border border-slate-200 bg-white font-semibold text-xs text-slate-700" onchange="editRkp('${it.id}','prioritas',this.value)">${['Rutin/Wajib', 'Prioritas 1', 'Prioritas 2', 'Usulan Baru'].map((p) => `<option value="${p}" ${it.prioritas === p ? 'selected' : ''}>${p}</option>`).join('')}</select>
+                <input type="text" class="ket-input mobile-card-input" placeholder="Keterangan..." value="${esc(it.ket)}" onchange="editRkpText('${it.id}','ket',this.value)" />
+              </div>
+            </div>`;
+          });
+        }
+      });
+      html += `</div>`;
+      return html;
+    }
+
+    function buildBudgetCardsHTML(isRancangan) {
+      const y = db.years[state.activeYear];
+      const key = isRancangan ? 'rancangan' : 'apbdes';
+      const b = y[key];
+      const prevB = db.years[y.year - 1] ? db.years[y.year - 1].apbdes : null;
+      const sum = computeSummary(b, false);
+      const getPrev = (lk, it) => {
+        if (!prevB) return 0;
+        const f = (prevB[lk] || []).find((x) => x.id === it.id || x.kode === it.kode || x.uraian === it.uraian);
+        return f ? Number(f.jumlah) || 0 : 0;
+      };
+
+      let html = `<div class="space-y-3 pb-4">`;
+      // 1. Pendapatan
+      html += `<div class="bg-emerald-900 text-white rounded-2xl px-3.5 py-2.5 flex justify-between items-center shadow-sm">
+        <span class="text-xs font-extrabold">1. PENDAPATAN DESA</span>
+        <span class="text-xs font-extrabold tabular-nums">Rp ${formatRp(sum.totalPendapatan)}</span>
+      </div>`;
+      PEND_GROUPS.forEach((grp) => {
+        const items = b.pendapatan.filter((it) => it.kelompok === grp.id && matchFilters(it, it.jumlah));
+        if (items.length === 0 && state.hideZero) return;
+        html += `<div class="text-[11px] font-extrabold text-slate-600 px-1 pt-1 flex justify-between"><span>${grp.id} ${grp.nama}</span><span class="tabular-nums">Rp ${formatRp(sum.pendGroup[grp.id])}</span></div>`;
+        items.forEach((it) => {
+          html += `<div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-bold text-slate-500">${esc(it.kode)}</span>
+              <span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">${esc(it.sumber)}</span>
+            </div>
+            <div class="text-sm font-bold text-slate-800">${esc(it.uraian)}</div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] font-bold text-slate-400 uppercase">Volume</label>
+                <input class="vol-input mobile-card-input mt-0.5" value="${esc(it.volume)}" onchange="editBudgetText('${key}','pendapatan','${it.id}','volume',this.value)" />
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-emerald-700 uppercase">${isRancangan ? `Rancangan ${y.year}` : 'Anggaran'} (Rp)</label>
+                <input inputmode="numeric" class="num-input mobile-card-input mt-0.5 font-extrabold" value="${formatRp(it.jumlah)}" onfocus="this.value=${Number(it.jumlah)||0}" onblur="editBudgetItem('${key}','pendapatan','${it.id}','jumlah',parseNum(this.value))" />
+              </div>
+            </div>
+            ${isRancangan ? `<div class="flex justify-between text-[11px] bg-slate-50 px-2.5 py-1 rounded-lg text-slate-500"><span>APBDes ${y.year - 1}:</span><strong class="tabular-nums">Rp ${formatRp(getPrev('pendapatan', it))}</strong></div>` : ''}
+            <input type="text" class="ket-input mobile-card-input" placeholder="Keterangan..." value="${esc(it.ket)}" onchange="editBudgetText('${key}','pendapatan','${it.id}','ket',this.value)" />
+          </div>`;
+        });
+      });
+
+      // 2. Belanja
+      html += `<div class="bg-emerald-900 text-white rounded-2xl px-3.5 py-2.5 flex justify-between items-center shadow-sm mt-2">
+        <span class="text-xs font-extrabold">2. BELANJA DESA</span>
+        <span class="text-xs font-extrabold tabular-nums">Rp ${formatRp(sum.totalBelanja)}</span>
+      </div>`;
+      BIDANG_LIST.forEach((bid) => {
+        if (state.filterBidang !== 'ALL' && state.filterBidang !== bid.id) return;
+        const items = b.belanja.filter((it) => it.bidang === bid.id && matchFilters(it, it.jumlah));
+        html += `<div class="bg-slate-800 text-white rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+          <div class="min-w-0">
+            <div class="text-[10px] text-emerald-300 font-mono font-bold">${bid.kode}</div>
+            <div class="text-xs font-extrabold leading-snug">${bid.nama}</div>
+            <div class="text-xs font-bold text-emerald-300 tabular-nums mt-0.5">Subtotal: Rp ${formatRp(sum.belBidang[bid.id])}</div>
+          </div>
+          <button onclick="addBelanjaRow('${key}','${bid.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0">+ Keg</button>
+        </div>`;
+        items.forEach((it) => {
+          html += `<div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <input class="w-20 px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 font-mono text-xs font-bold text-slate-700" value="${esc(it.kode)}" onchange="editBudgetText('${key}','belanja','${it.id}','kode',this.value)" />
+                <select class="text-xs border border-emerald-200 bg-emerald-50 text-emerald-900 rounded-lg px-2 py-1 font-bold" onchange="editBudgetItem('${key}','belanja','${it.id}','sumber',this.value)">${SUMBER_LIST.map((s) => `<option value="${s}" ${it.sumber === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+              </div>
+              <button onclick="deleteBudgetItem('${key}','belanja','${it.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">🗑️ Hapus</button>
+            </div>
+            <input class="w-full mobile-card-input rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-emerald-600 outline-none font-bold text-slate-800" value="${esc(it.uraian)}" onchange="editBudgetText('${key}','belanja','${it.id}','uraian',this.value)" />
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] font-bold text-slate-400 uppercase">Volume</label>
+                <input class="vol-input mobile-card-input mt-0.5" value="${esc(it.volume)}" onchange="editBudgetText('${key}','belanja','${it.id}','volume',this.value)" />
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-emerald-700 uppercase">${isRancangan ? `Rancangan ${y.year}` : 'Anggaran'} (Rp)</label>
+                <input inputmode="numeric" class="num-input mobile-card-input mt-0.5 font-extrabold" value="${formatRp(it.jumlah)}" onfocus="this.value=${Number(it.jumlah)||0}" onblur="editBudgetItem('${key}','belanja','${it.id}','jumlah',parseNum(this.value))" />
+              </div>
+            </div>
+            ${isRancangan ? `<div class="flex justify-between text-[11px] bg-slate-50 px-2.5 py-1 rounded-lg text-slate-500"><span>APBDes ${y.year - 1}:</span><strong class="tabular-nums">Rp ${formatRp(getPrev('belanja', it))}</strong></div>` : ''}
+            <input type="text" class="ket-input mobile-card-input" placeholder="Keterangan..." value="${esc(it.ket)}" onchange="editBudgetText('${key}','belanja','${it.id}','ket',this.value)" />
+          </div>`;
+        });
+      });
+
+      // 3. Pembiayaan
+      html += `<div class="bg-emerald-900 text-white rounded-2xl px-3.5 py-2.5 flex justify-between items-center shadow-sm mt-2">
+        <span class="text-xs font-extrabold">3. PEMBIAYAAN DESA (SiLPA)</span>
+        <span class="text-xs font-extrabold tabular-nums">Netto: Rp ${formatRp(sum.pembiayaanNetto)}</span>
+      </div>`;
+      b.pembiayaan.filter((it) => matchFilters(it, it.jumlah)).forEach((it) => {
+        html += `<div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-slate-600">${esc(it.kode)} • ${esc(it.uraian)}</span>
+            <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-xs font-bold text-slate-700">${esc(it.sumber)}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input class="vol-input mobile-card-input" value="${esc(it.volume)}" onchange="editBudgetText('${key}','pembiayaan','${it.id}','volume',this.value)" />
+            <input inputmode="numeric" class="num-input mobile-card-input font-extrabold" value="${formatRp(it.jumlah)}" onfocus="this.value=${Number(it.jumlah)||0}" onblur="editBudgetItem('${key}','pembiayaan','${it.id}','jumlah',parseNum(this.value))" />
+          </div>
+        </div>`;
+      });
+      html += `</div>`;
+      return html;
+    }
+
+    function buildPerubahanCardsHTML() {
+      const y = db.years[state.activeYear];
+      const p = getResolvedPerubahan(y);
+      const sOld = computeSummary(p, false);
+      const sNew = computeSummary(p, true);
+
+      let html = `<div class="space-y-3 pb-4">`;
+      // Pendapatan
+      html += `<div class="bg-emerald-900 text-white rounded-2xl px-3.5 py-2.5 flex justify-between items-center shadow-sm">
+        <span class="text-xs font-extrabold">1. PENDAPATAN (PERUBAHAN)</span>
+        <span class="text-xs font-extrabold tabular-nums">Rp ${formatRp(sNew.totalPendapatan)}</span>
+      </div>`;
+      p.pendapatan.filter((it) => matchFilters(it, it.jumlahPerubahan)).forEach((it) => {
+        html += `<div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-xs font-bold text-slate-500">${esc(it.kode)} • ${esc(it.sumber)}</span>
+            <button onclick="deletePerubahanRow('pendapatan','${it.id}',${it.isBaru})" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">🗑️</button>
+          </div>
+          <div class="text-sm font-bold text-slate-800">${esc(it.uraian)}</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 uppercase">Semula</label>
+              <div class="py-2 px-2.5 rounded-xl bg-slate-50 text-right tabular-nums text-xs font-semibold text-slate-600 mt-0.5">Rp ${formatRp(it.jumlah)}</div>
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-emerald-700 uppercase">Perubahan (Rp)</label>
+              <input inputmode="numeric" class="num-input mobile-card-input mt-0.5 font-extrabold" value="${formatRp(it.jumlahPerubahan)}" onfocus="this.value=${Number(it.jumlahPerubahan)||0}" onblur="editPerubahanField('pendapatan','${it.id}',${it.isBaru},'jumlahPerubahan',parseNum(this.value))" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input class="vol-input mobile-card-input" placeholder="Volume" value="${esc(it.volume)}" onchange="editPerubahanText('pendapatan','${it.id}',${it.isBaru},'volume',this.value)" />
+            <input type="text" class="ket-input mobile-card-input" placeholder="Keterangan..." value="${esc(it.ket)}" onchange="editPerubahanText('pendapatan','${it.id}',${it.isBaru},'ket',this.value)" />
+          </div>
+        </div>`;
+      });
+
+      // Belanja
+      html += `<div class="bg-emerald-900 text-white rounded-2xl px-3.5 py-2.5 flex justify-between items-center shadow-sm mt-2">
+        <span class="text-xs font-extrabold">2. BELANJA (PERUBAHAN)</span>
+        <span class="text-xs font-extrabold tabular-nums">Rp ${formatRp(sNew.totalBelanja)}</span>
+      </div>`;
+      BIDANG_LIST.forEach((bid) => {
+        if (state.filterBidang !== 'ALL' && state.filterBidang !== bid.id) return;
+        const items = p.belanja.filter((it) => it.bidang === bid.id && matchFilters(it, it.jumlahPerubahan));
+        html += `<div class="bg-slate-800 text-white rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+          <div class="min-w-0">
+            <div class="text-[10px] text-emerald-300 font-mono font-bold">${bid.kode}</div>
+            <div class="text-xs font-extrabold leading-snug">${bid.nama}</div>
+            <div class="text-[11px] text-emerald-300 tabular-nums mt-0.5">Semula: ${formatRp(sOld.belBidang[bid.id])} → <strong>${formatRp(sNew.belBidang[bid.id])}</strong></div>
+          </div>
+          <button onclick="addPerubahanBelanjaBaru('${bid.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0">+ Baru</button>
+        </div>`;
+        items.forEach((it) => {
+          html += `<div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-1.5 flex-wrap">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-1 rounded-lg bg-slate-100 font-mono text-xs font-bold text-slate-700">${esc(it.kode)}</span>
+                <select class="text-xs border border-emerald-200 bg-emerald-50 text-emerald-900 rounded-lg px-2 py-1 font-bold" onchange="editPerubahanField('belanja','${it.id}',${it.isBaru},'sumber',this.value)">${SUMBER_LIST.map((s) => `<option value="${s}" ${it.sumber === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="nolkanPerubahan('${it.id}',${it.isBaru})" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">0</button>
+                <button onclick="openReplaceModal('${it.id}')" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">Ganti</button>
+                <button onclick="deletePerubahanRow('belanja','${it.id}',${it.isBaru})" class="px-2 py-1 rounded-lg bg-slate-100 text-rose-600 text-xs font-bold">🗑️</button>
+              </div>
+            </div>
+            ${it.digantiDengan
+              ? `<div><span class="px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded text-[10px] font-bold mr-1">Diganti</span><span class="text-sm font-bold text-slate-900">${esc(it.digantiDengan)}</span><div class="text-xs text-slate-400 line-through">${esc(it.uraian)}</div></div>`
+              : `<div class="text-sm font-bold text-slate-800">${it.isBaru ? '<span class="px-1.5 py-0.5 bg-sky-100 text-sky-800 rounded text-[10px] font-bold mr-1">Baru</span>' : ''}${esc(it.uraian)}</div>`}
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] font-bold text-slate-400 uppercase">Anggaran Semula</label>
+                <div class="py-2 px-2.5 rounded-xl bg-slate-50 text-right tabular-nums text-xs font-semibold text-slate-600 mt-0.5">Rp ${formatRp(it.jumlah)}</div>
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-emerald-700 uppercase">Perubahan (Rp)</label>
+                <input inputmode="numeric" class="num-input mobile-card-input mt-0.5 font-extrabold" value="${formatRp(it.jumlahPerubahan)}" onfocus="this.value=${Number(it.jumlahPerubahan)||0}" onblur="editPerubahanField('belanja','${it.id}',${it.isBaru},'jumlahPerubahan',parseNum(this.value))" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input class="vol-input mobile-card-input" placeholder="Volume" value="${esc(it.volume)}" onchange="editPerubahanText('belanja','${it.id}',${it.isBaru},'volume',this.value)" />
+              <input type="text" class="ket-input mobile-card-input" placeholder="Keterangan..." value="${esc(it.ket)}" onchange="editPerubahanText('belanja','${it.id}',${it.isBaru},'ket',this.value)" />
+            </div>
+          </div>`;
+        });
+      });
+
+      // Pembiayaan
+      html += `<div class="bg-emerald-900 text-white rounded-2xl px-3.5 py-2.5 flex justify-between items-center shadow-sm mt-2">
+        <span class="text-xs font-extrabold">3. PEMBIAYAAN (PERUBAHAN)</span>
+        <span class="text-xs font-extrabold tabular-nums">Netto: Rp ${formatRp(sNew.pembiayaanNetto)}</span>
+      </div>`;
+      p.pembiayaan.filter((it) => matchFilters(it, it.jumlahPerubahan)).forEach((it) => {
+        html += `<div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-slate-600">${esc(it.kode)} • ${esc(it.uraian)}</span>
+            <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-xs font-bold text-slate-700">${esc(it.sumber)}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="py-2 px-2.5 rounded-xl bg-slate-50 text-right tabular-nums text-xs font-semibold text-slate-500">Semula: ${formatRp(it.jumlah)}</div>
+            <input inputmode="numeric" class="num-input mobile-card-input font-extrabold" value="${formatRp(it.jumlahPerubahan)}" onfocus="this.value=${Number(it.jumlahPerubahan)||0}" onblur="editPerubahanField('pembiayaan','${it.id}',${it.isBaru},'jumlahPerubahan',parseNum(this.value))" />
+          </div>
+        </div>`;
+      });
+      html += `</div>`;
+      return html;
     }
 
     function buildPaguHTML() {
@@ -1707,7 +2237,7 @@
             <td class="p-1.5"><input class="inline-text font-medium" value="${esc(it.uraian)}" onchange="editBudgetText('rancangan','pendapatan','${it.id}','uraian',this.value)" /></td>
             <td class="p-1.5"><input class="vol-input" placeholder="1 Tahun" value="${esc(it.volume)}" onchange="editBudgetText('rancangan','pendapatan','${it.id}','volume',this.value)" /></td>
             <td class="p-1.5 text-right tabular-nums text-slate-500">${formatRp(getCmp('pendapatan', it))}</td>
-            <td class="p-1.5"><input class="num-input" value="${formatRp(it.jumlah)}" onfocus="this.value=${Number(it.jumlah)||0}" onblur="editBudgetItem('rancangan','pendapatan','${it.id}','jumlah',parseNum(this.value))" /></td>
+            <td class="p-1.5"><input inputmode="numeric" class="num-input" value="${formatRp(it.jumlah)}" onfocus="this.value=${Number(it.jumlah)||0}" onblur="editBudgetItem('rancangan','pendapatan','${it.id}','jumlah',parseNum(this.value))" /></td>
             <td class="p-1.5 text-center"><select class="text-xs border border-slate-300 rounded-lg px-1.5 py-1 bg-white font-bold" onchange="editBudgetItem('rancangan','pendapatan','${it.id}','sumber',this.value)">${SUMBER_LIST.map((s) => `<option value="${s}" ${it.sumber === s ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
             <td class="p-1.5"><input type="text" class="ket-input" placeholder="Isi keterangan..." value="${esc(it.ket)}" onchange="editBudgetText('rancangan','pendapatan','${it.id}','ket',this.value)" /></td>
             <td class="p-1.5 text-center"><button onclick="deleteBudgetItem('rancangan','pendapatan','${it.id}')" class="text-slate-300 hover:text-rose-600 transition">🗑️</button></td>
@@ -1723,7 +2253,7 @@
           <td class="p-1.5 font-medium">${esc(it.uraian)}</td>
           <td class="p-1.5"><input class="vol-input" placeholder="1 Tahun" value="${esc(it.volume)}" onchange="editBudgetText('rancangan','pembiayaan','${it.id}','volume',this.value)" /></td>
           <td class="p-1.5 text-right tabular-nums text-slate-500">${formatRp(getCmp('pembiayaan', it))}</td>
-          <td class="p-1.5"><input class="num-input" value="${formatRp(it.jumlah)}" onfocus="this.value=${Number(it.jumlah)||0}" onblur="editBudgetItem('rancangan','pembiayaan','${it.id}','jumlah',parseNum(this.value))" /></td>
+          <td class="p-1.5"><input inputmode="numeric" class="num-input" value="${formatRp(it.jumlah)}" onfocus="this.value=${Number(it.jumlah)||0}" onblur="editBudgetItem('rancangan','pembiayaan','${it.id}','jumlah',parseNum(this.value))" /></td>
           <td class="p-1.5 text-center font-bold text-slate-700">${esc(it.sumber)}</td>
           <td class="p-1.5"><input type="text" class="ket-input" placeholder="Isi keterangan..." value="${esc(it.ket)}" onchange="editBudgetText('rancangan','pembiayaan','${it.id}','ket',this.value)" /></td>
           <td></td>
@@ -1792,7 +2322,7 @@
               <td class="p-1.5"><input class="vol-input" value="${esc(it.volume)}" onchange="editRkpText('${it.id}','volume',this.value)" /></td>
               <td class="p-1.5 text-center"><select class="text-xs border border-slate-300 rounded-lg px-1.5 py-1 bg-white font-bold" onchange="editRkp('${it.id}','sumber',this.value)">${SUMBER_LIST.map((s) => `<option value="${s}" ${it.sumber === s ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
               <td class="p-1.5 text-right tabular-nums text-slate-500 bg-slate-50/60">${formatRp(pLalu)}</td>
-              <td class="p-1.5"><input class="num-input font-semibold" value="${formatRp(it.biaya)}" onfocus="this.value=${Number(it.biaya)||0}" onblur="editRkp('${it.id}','biaya',parseNum(this.value))" /></td>
+              <td class="p-1.5"><input inputmode="numeric" class="num-input font-semibold" value="${formatRp(it.biaya)}" onfocus="this.value=${Number(it.biaya)||0}" onblur="editRkp('${it.id}','biaya',parseNum(this.value))" /></td>
               <td class="p-1.5 text-center"><select class="text-[11px] border border-slate-300 rounded-lg px-1.5 py-1 font-semibold bg-white" onchange="editRkp('${it.id}','prioritas',this.value)">${['Rutin/Wajib', 'Prioritas 1', 'Prioritas 2', 'Usulan Baru'].map((p) => `<option value="${p}" ${it.prioritas === p ? 'selected' : ''}>${p}</option>`).join('')}</select></td>
               <td class="p-1.5"><input type="text" class="ket-input" placeholder="Ket..." value="${esc(it.ket)}" onchange="editRkpText('${it.id}','ket',this.value)" /></td>
               <td class="p-1.5 text-center">
@@ -1854,7 +2384,7 @@
             <td class="p-1.5 font-medium">${esc(it.uraian)}</td>
             <td class="p-1.5"><input class="vol-input" placeholder="1 Tahun" value="${esc(it.volume)}" onchange="editBudgetText('${key}','pendapatan','${it.id}','volume',this.value)" /></td>
             ${isRancangan ? `<td class="p-1.5 text-right tabular-nums text-slate-500">${formatRp(getPrev('pendapatan', it))}</td>` : ''}
-            <td class="p-1.5"><input class="num-input" value="${formatRp(it.jumlah)}" onfocus="this.value=${Number(it.jumlah)||0}" onblur="editBudgetItem('${key}','pendapatan','${it.id}','jumlah',parseNum(this.value))" /></td>
+            <td class="p-1.5"><input inputmode="numeric" class="num-input" value="${formatRp(it.jumlah)}" onfocus="this.value=${Number(it.jumlah)||0}" onblur="editBudgetItem('${key}','pendapatan','${it.id}','jumlah',parseNum(this.value))" /></td>
             <td class="p-1.5 text-center font-bold text-slate-700">${esc(it.sumber)}</td>
             <td class="p-1.5"><input type="text" class="ket-input" value="${esc(it.ket)}" onchange="editBudgetText('${key}','pendapatan','${it.id}','ket',this.value)" /></td><td></td>
           </tr>`;
@@ -1874,7 +2404,7 @@
             <td class="p-1.5"><input class="inline-text font-medium" value="${esc(it.uraian)}" onchange="editBudgetText('${key}','belanja','${it.id}','uraian',this.value)" /></td>
             <td class="p-1.5"><input class="vol-input" placeholder="1 Paket" value="${esc(it.volume)}" onchange="editBudgetText('${key}','belanja','${it.id}','volume',this.value)" /></td>
             ${isRancangan ? `<td class="p-1.5 text-right tabular-nums text-slate-500">${formatRp(getPrev('belanja', it))}</td>` : ''}
-            <td class="p-1.5"><input class="num-input" value="${formatRp(it.jumlah)}" onfocus="this.value=${Number(it.jumlah)||0}" onblur="editBudgetItem('${key}','belanja','${it.id}','jumlah',parseNum(this.value))" /></td>
+            <td class="p-1.5"><input inputmode="numeric" class="num-input" value="${formatRp(it.jumlah)}" onfocus="this.value=${Number(it.jumlah)||0}" onblur="editBudgetItem('${key}','belanja','${it.id}','jumlah',parseNum(this.value))" /></td>
             <td class="p-1.5 text-center"><select class="text-xs border border-slate-300 rounded-lg px-1.5 py-1 bg-white font-bold" onchange="editBudgetItem('${key}','belanja','${it.id}','sumber',this.value)">${SUMBER_LIST.map((s) => `<option value="${s}" ${it.sumber === s ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
             <td class="p-1.5"><input type="text" class="ket-input" value="${esc(it.ket)}" onchange="editBudgetText('${key}','belanja','${it.id}','ket',this.value)" /></td>
             <td class="p-1.5 text-center"><button onclick="deleteBudgetItem('${key}','belanja','${it.id}')" title="Hapus Baris" class="text-slate-300 hover:text-rose-600 transition">🗑️</button></td>
@@ -1892,7 +2422,7 @@
           <td class="p-1.5 font-medium">${esc(it.uraian)}</td>
           <td class="p-1.5"><input class="vol-input" placeholder="1 Tahun" value="${esc(it.volume)}" onchange="editBudgetText('${key}','pembiayaan','${it.id}','volume',this.value)" /></td>
           ${isRancangan ? `<td class="p-1.5 text-right tabular-nums text-slate-500">${formatRp(getPrev('pembiayaan', it))}</td>` : ''}
-          <td class="p-1.5"><input class="num-input" value="${formatRp(it.jumlah)}" onfocus="this.value=${Number(it.jumlah)||0}" onblur="editBudgetItem('${key}','pembiayaan','${it.id}','jumlah',parseNum(this.value))" /></td>
+          <td class="p-1.5"><input inputmode="numeric" class="num-input" value="${formatRp(it.jumlah)}" onfocus="this.value=${Number(it.jumlah)||0}" onblur="editBudgetItem('${key}','pembiayaan','${it.id}','jumlah',parseNum(this.value))" /></td>
           <td class="p-1.5 text-center font-bold text-slate-700">${esc(it.sumber)}</td>
           <td class="p-1.5"><input type="text" class="ket-input" value="${esc(it.ket)}" onchange="editBudgetText('${key}','pembiayaan','${it.id}','ket',this.value)" /></td><td></td>
         </tr>`;
@@ -1932,7 +2462,7 @@
             <td class="p-1.5 font-medium">${esc(it.uraian)}</td>
             <td class="p-1.5"><input class="vol-input" placeholder="1 Tahun" value="${esc(it.volume)}" onchange="editPerubahanText('pendapatan','${it.id}',${it.isBaru},'volume',this.value)" /></td>
             <td class="p-1.5 text-right tabular-nums text-slate-600">${formatRp(it.jumlah)}</td>
-            <td class="p-1.5"><input class="num-input font-bold" value="${formatRp(it.jumlahPerubahan)}" onfocus="this.value=${Number(it.jumlahPerubahan)||0}" onblur="editPerubahanField('pendapatan','${it.id}',${it.isBaru},'jumlahPerubahan',parseNum(this.value))" /></td>
+            <td class="p-1.5"><input inputmode="numeric" class="num-input font-bold" value="${formatRp(it.jumlahPerubahan)}" onfocus="this.value=${Number(it.jumlahPerubahan)||0}" onblur="editPerubahanField('pendapatan','${it.id}',${it.isBaru},'jumlahPerubahan',parseNum(this.value))" /></td>
             <td class="p-1.5 text-center font-bold text-slate-700">${esc(it.sumber)}</td>
             <td class="p-1.5"><input type="text" class="ket-input" value="${esc(it.ket)}" onchange="editPerubahanText('pendapatan','${it.id}',${it.isBaru},'ket',this.value)" /></td>
             <td class="p-1.5 text-center"><button onclick="deletePerubahanRow('pendapatan','${it.id}',${it.isBaru})" title="Hapus Baris di P-APBDes" class="text-slate-300 hover:text-rose-600 transition">🗑️</button></td>
@@ -1962,7 +2492,7 @@
             <td class="p-1.5">${uraianCell}</td>
             <td class="p-1.5"><input class="vol-input" placeholder="1 Paket" value="${esc(it.volume)}" onchange="editPerubahanText('belanja','${it.id}',${it.isBaru},'volume',this.value)" /></td>
             <td class="p-1.5 text-right tabular-nums text-slate-600">${formatRp(it.jumlah)}</td>
-            <td class="p-1.5"><input class="num-input font-bold" value="${formatRp(it.jumlahPerubahan)}" onfocus="this.value=${Number(it.jumlahPerubahan)||0}" onblur="editPerubahanField('belanja','${it.id}',${it.isBaru},'jumlahPerubahan',parseNum(this.value))" /></td>
+            <td class="p-1.5"><input inputmode="numeric" class="num-input font-bold" value="${formatRp(it.jumlahPerubahan)}" onfocus="this.value=${Number(it.jumlahPerubahan)||0}" onblur="editPerubahanField('belanja','${it.id}',${it.isBaru},'jumlahPerubahan',parseNum(this.value))" /></td>
             <td class="p-1.5 text-center"><select class="text-xs border border-slate-300 rounded-lg px-1.5 py-1 bg-white font-bold" onchange="editPerubahanField('belanja','${it.id}',${it.isBaru},'sumber',this.value)">${SUMBER_LIST.map((s) => `<option value="${s}" ${it.sumber === s ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
             <td class="p-1.5"><input type="text" class="ket-input" value="${esc(it.ket)}" onchange="editPerubahanText('belanja','${it.id}',${it.isBaru},'ket',this.value)" /></td>
             <td class="p-1.5 text-center"><button onclick="deletePerubahanRow('belanja','${it.id}',${it.isBaru})" title="Hapus Baris di P-APBDes" class="text-slate-300 hover:text-rose-600 transition">🗑️</button></td>
@@ -1980,7 +2510,7 @@
           <td class="p-1.5 font-medium">${esc(it.uraian)}</td>
           <td class="p-1.5"><input class="vol-input" placeholder="1 Tahun" value="${esc(it.volume)}" onchange="editPerubahanText('pembiayaan','${it.id}',${it.isBaru},'volume',this.value)" /></td>
           <td class="p-1.5 text-right tabular-nums text-slate-600">${formatRp(it.jumlah)}</td>
-          <td class="p-1.5"><input class="num-input font-bold" value="${formatRp(it.jumlahPerubahan)}" onfocus="this.value=${Number(it.jumlahPerubahan)||0}" onblur="editPerubahanField('pembiayaan','${it.id}',${it.isBaru},'jumlahPerubahan',parseNum(this.value))" /></td>
+          <td class="p-1.5"><input inputmode="numeric" class="num-input font-bold" value="${formatRp(it.jumlahPerubahan)}" onfocus="this.value=${Number(it.jumlahPerubahan)||0}" onblur="editPerubahanField('pembiayaan','${it.id}',${it.isBaru},'jumlahPerubahan',parseNum(this.value))" /></td>
           <td class="p-1.5 text-center font-bold text-slate-700">${esc(it.sumber)}</td>
           <td class="p-1.5"><input type="text" class="ket-input" value="${esc(it.ket)}" onchange="editPerubahanText('pembiayaan','${it.id}',${it.isBaru},'ket',this.value)" /></td>
           <td class="p-1.5 text-center"><button onclick="deletePerubahanRow('pembiayaan','${it.id}',${it.isBaru})" title="Hapus Baris di P-APBDes" class="text-slate-300 hover:text-rose-600 transition">🗑️</button></td>
@@ -2048,7 +2578,7 @@
           const v = Number(mObj[m.key]) || 0;
           rowCair += v;
           colTotals[m.key] += v;
-          return `<td class="p-1 min-w-[78px]"><input class="num-input text-[11px] px-1 py-0.5 ${v > 0 ? 'bg-emerald-50/50 font-semibold text-emerald-900' : 'text-slate-400'}" value="${v ? formatRp(v) : ''}" placeholder="0" onfocus="this.value=${v || ''}" onblur="editPencairanBulan('${it.id}','${m.key}',parseNum(this.value))" /></td>`;
+          return `<td class="p-1 min-w-[78px]"><input inputmode="numeric" class="num-input text-[11px] px-1 py-0.5 ${v > 0 ? 'bg-emerald-50/50 font-semibold text-emerald-900' : 'text-slate-400'}" value="${v ? formatRp(v) : ''}" placeholder="0" onfocus="this.value=${v || ''}" onblur="editPencairanBulan('${it.id}','${m.key}',parseNum(this.value))" /></td>`;
         }).join('');
         grandTotalCair += rowCair;
         const sisa = it.pagu - rowCair;
@@ -2066,6 +2596,48 @@
           <td class="p-1.5 text-right tabular-nums ${sisaCls} matrix-sticky-right-2 w-[112px] min-w-[112px]">${formatRp(sisa)} <span class="text-[9px] text-slate-400">(${pct}%)</span></td>
         </tr>`;
       }).join('');
+
+      // Tampilan Kartu Pencairan Bulanan (Ramah HP/Tablet: 12 Bulan dalam grid 3 kolom)
+      const pencairanCardsHtml = filteredItems.length === 0
+        ? '<div class="p-6 text-center text-slate-400 text-xs">Tidak ada kegiatan pada sumber dana ini.</div>'
+        : `<div class="space-y-2.5">${filteredItems.map((it, idx) => {
+            const mObj = pen.bulanan[it.id] || {};
+            const rowCair = MONTHS.reduce((a, m) => a + (Number(mObj[m.key]) || 0), 0);
+            const sisa = it.pagu - rowCair;
+            const pct = it.pagu > 0 ? Math.min(100, Math.round((rowCair / it.pagu) * 100)) : (rowCair > 0 ? 100 : 0);
+            const isOpen = !!state.expandedPencairanCards[it.id];
+            const activeMonths = MONTHS.filter((m) => (Number(mObj[m.key]) || 0) > 0);
+            return `<div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 mb-0.5">
+                    <span class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-[10px] font-bold text-slate-600">${esc(it.kode)}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 text-[10px] font-bold">${esc(it.sumber)}</span>
+                  </div>
+                  <div class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">${idx + 1}. ${esc(it.uraian)}</div>
+                </div>
+                <button onclick="togglePencairanCard('${it.id}')" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition ${isOpen ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-emerald-50 text-emerald-800 border-emerald-200'}">
+                  ${isOpen ? '▲ Tutup' : '📅 Isi Bulan'}
+                </button>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 text-[11px] bg-slate-50 rounded-xl p-2 border border-slate-100">
+                <div><span class="text-slate-400 block text-[10px]">Pagu</span><strong class="tabular-nums text-slate-800">${formatRp(it.pagu)}</strong></div>
+                <div><span class="text-emerald-700 block text-[10px]">Sudah Cair (${pct}%)</span><strong class="tabular-nums text-emerald-900">${formatRp(rowCair)}</strong></div>
+                <div><span class="text-slate-400 block text-[10px]">Sisa</span><strong class="tabular-nums ${sisa < 0 ? 'text-rose-600' : sisa === 0 ? 'text-emerald-700' : 'text-sky-700'}">${formatRp(sisa)}</strong></div>
+              </div>
+              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-600" style="width:${pct}%"></div></div>
+              ${!isOpen && activeMonths.length > 0 ? `<div class="flex flex-wrap gap-1 pt-0.5">${activeMonths.map((m) => `<span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[10px] font-semibold text-emerald-900">${m.label}: ${formatRp(mObj[m.key])}</span>`).join('')}</div>` : ''}
+              ${isOpen ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-100">
+                ${MONTHS.map((m) => {
+                  const v = Number(mObj[m.key]) || 0;
+                  return `<div>
+                    <label class="text-[10px] font-bold ${v > 0 ? 'text-emerald-700' : 'text-slate-400'}">${m.label}</label>
+                    <input inputmode="numeric" class="num-input mobile-card-input mt-0.5 ${v > 0 ? 'bg-emerald-50/60 font-bold text-emerald-900 border-emerald-300' : ''}" value="${v ? formatRp(v) : ''}" placeholder="0" onfocus="this.value=${v || ''}" onblur="editPencairanBulan('${it.id}','${m.key}',parseNum(this.value))" />
+                  </div>`;
+                }).join('')}
+              </div>` : ''}
+            </div>`;
+          }).join('')}</div>`;
 
       const sisaKas = totalMasuk - grandTotalCair;
       const sisaPagu = totalPagu - grandTotalCair;
@@ -2146,35 +2718,35 @@
                   </div>
                 </div>`).join('')}
             </div>
-          </div>
-
-          <!-- Tabel Matriks Pencairan Bulanan (Jan - Des) -->
-          <div class="border border-slate-200 rounded-2xl overflow-auto max-h-[65vh] relative shadow-sm">
-            <table class="sticky-table w-full text-xs text-left">
-              <thead>
-                <tr>
-                  <th class="p-2 w-[36px] min-w-[36px] text-center matrix-sticky-col-1">NO</th>
-                  <th class="p-2 w-[64px] min-w-[64px] matrix-sticky-col-2">KODE</th>
-                  <th class="p-2 w-[220px] min-w-[220px] matrix-sticky-col-3">NAMA KEGIATAN</th>
-                  <th class="p-2 w-14 text-center">SMB</th>
-                  <th class="p-2 w-28 text-right">PAGU EFEKTIF</th>
-                  ${MONTHS.map((m) => `<th class="p-2 text-right min-w-[78px]">${m.label}</th>`).join('')}
-                  <th class="p-2 w-[96px] min-w-[96px] text-right matrix-sticky-right-1">TOTAL CAIR</th>
-                  <th class="p-2 w-[112px] min-w-[112px] text-right matrix-sticky-right-2">SISA / SALDO</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${matrixRows || '<tr><td colspan="19" class="p-6 text-center text-slate-400">Tidak ada kegiatan pada sumber dana ini.</td></tr>'}
-                <tr class="row-grand">
-                  <td colspan="4" class="p-2 text-right">JUMLAH TOTAL</td>
-                  <td class="p-2 text-right tabular-nums">${formatRp(totalPagu)}</td>
-                  ${MONTHS.map((m) => `<td class="p-2 text-right tabular-nums">${formatRp(colTotals[m.key])}</td>`).join('')}
-                  <td class="p-2 text-right tabular-nums">${formatRp(grandTotalCair)}</td>
-                  <td class="p-2 text-right tabular-nums">${formatRp(sisaPagu)}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <!-- Tabel Matriks atau Kartu Pencairan Bulanan (Jan - Des) -->
+          ${state.viewMode === 'card'
+            ? pencairanCardsHtml
+            : `<div class="border border-slate-200 rounded-2xl overflow-auto touch-scroll max-h-[65vh] relative shadow-sm">
+                <table class="sticky-table w-full text-xs text-left">
+                  <thead>
+                    <tr>
+                      <th class="p-2 w-[36px] min-w-[36px] text-center matrix-sticky-col-1">NO</th>
+                      <th class="p-2 w-[64px] min-w-[64px] matrix-sticky-col-2">KODE</th>
+                      <th class="p-2 w-[220px] min-w-[220px] matrix-sticky-col-3">NAMA KEGIATAN</th>
+                      <th class="p-2 w-14 text-center">SMB</th>
+                      <th class="p-2 w-28 text-right">PAGU EFEKTIF</th>
+                      ${MONTHS.map((m) => `<th class="p-2 text-right min-w-[78px]">${m.label}</th>`).join('')}
+                      <th class="p-2 w-[96px] min-w-[96px] text-right matrix-sticky-right-1">TOTAL CAIR</th>
+                      <th class="p-2 w-[112px] min-w-[112px] text-right matrix-sticky-right-2">SISA / SALDO</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${matrixRows || '<tr><td colspan="19" class="p-6 text-center text-slate-400">Tidak ada kegiatan pada sumber dana ini.</td></tr>'}
+                    <tr class="row-grand">
+                      <td colspan="4" class="p-2 text-right">JUMLAH TOTAL</td>
+                      <td class="p-2 text-right tabular-nums">${formatRp(totalPagu)}</td>
+                      ${MONTHS.map((m) => `<td class="p-2 text-right tabular-nums">${formatRp(colTotals[m.key])}</td>`).join('')}
+                      <td class="p-2 text-right tabular-nums">${formatRp(grandTotalCair)}</td>
+                      <td class="p-2 text-right tabular-nums">${formatRp(sisaPagu)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>`}
 
           <!-- Panel Catatan / Rincian Pencairan SPP & Pajak -->
           <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
@@ -2195,8 +2767,8 @@
                     <td class="p-1.5"><input type="date" class="ket-input" value="${esc(c.tanggal)}" onchange="editCatatanSpp('${c.id}','tanggal',this.value)" /></td>
                     <td class="p-1.5"><select class="text-xs border rounded px-1 py-0.5 bg-white font-bold" onchange="editCatatanSpp('${c.id}','sumber',this.value)">${SUMBER_LIST.map((s) => `<option value="${s}" ${c.sumber === s ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
                     <td class="p-1.5"><input class="inline-text font-medium" value="${esc(c.uraian)}" onchange="editCatatanSpp('${c.id}','uraian',this.value)" /></td>
-                    <td class="p-1.5"><input class="num-input" value="${formatRp(c.nominal)}" onfocus="this.value=${Number(c.nominal)||0}" onblur="editCatatanSpp('${c.id}','nominal',parseNum(this.value))" /></td>
-                    <td class="p-1.5"><input class="num-input" value="${formatRp(c.pajak)}" onfocus="this.value=${Number(c.pajak)||0}" onblur="editCatatanSpp('${c.id}','pajak',parseNum(this.value))" /></td>
+                    <td class="p-1.5"><input inputmode="numeric" class="num-input" value="${formatRp(c.nominal)}" onfocus="this.value=${Number(c.nominal)||0}" onblur="editCatatanSpp('${c.id}','nominal',parseNum(this.value))" /></td>
+                    <td class="p-1.5"><input inputmode="numeric" class="num-input" value="${formatRp(c.pajak)}" onfocus="this.value=${Number(c.pajak)||0}" onblur="editCatatanSpp('${c.id}','pajak',parseNum(this.value))" /></td>
                     <td class="p-1.5"><input class="ket-input" value="${esc(c.ket)}" onchange="editCatatanSpp('${c.id}','ket',this.value)" /></td>
                     <td class="p-1.5 text-center"><button onclick="deleteCatatanSpp('${c.id}')" class="text-slate-300 hover:text-rose-600">🗑️</button></td>
                   </tr>`).join('')}
@@ -2307,8 +2879,24 @@
 
     window.selectStage = (yr, st) => { state.activeYear = yr; state.activeStage = st; renderAll(false); };
     window.selectYearFromDropdown = (yrStr) => { state.activeYear = Number(yrStr); renderAll(false); };
-    window.toggleRightPanel = () => { const p = document.getElementById('right-panel'); p.classList.toggle('hidden'); p.classList.toggle('lg:block'); };
-
+    window.setViewMode = (mode) => { state.viewMode = mode; renderAll(false); };
+    window.togglePencairanCard = (id) => { state.expandedPencairanCards[id] = !state.expandedPencairanCards[id]; renderTableArea(); };
+    window.toggleRightPanel = (force) => {
+      const p = document.getElementById('right-panel');
+      const bd = document.getElementById('right-panel-backdrop');
+      if (window.innerWidth < 1024) {
+        const nextOpen = typeof force === 'boolean' ? force : p.classList.contains('translate-x-full');
+        if (nextOpen) {
+          p.classList.remove('translate-x-full');
+          if (bd) bd.classList.remove('hidden');
+        } else {
+          p.classList.add('translate-x-full');
+          if (bd) bd.classList.add('hidden');
+        }
+      } else {
+        p.classList.toggle('lg:hidden');
+      }
+    };
     window.editBudgetItem = (stageKey, listKey, id, field, val) => {
       const it = db.years[state.activeYear][stageKey][listKey].find((x) => x.id === id);
       if (it) { it[field] = val; renderRightPanel(); renderTableArea(); persistDB(); }
