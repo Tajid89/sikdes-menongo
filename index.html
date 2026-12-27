@@ -1266,6 +1266,23 @@
       db = createInitialDB();
     }
 
+    const state = {
+      activeYear: Object.keys(db.years).map(Number).includes(2026) ? 2026 : Number(Object.keys(db.years)[0]),
+      activeStage: 'pencairan',
+      paguCompareYear: 2026,
+      rkpRefYear: null,
+      pencairanSubTab: 'bulanan', // 'bulanan' | 'fokus'
+      pencairanSumber: 'DD',      // 'ALL' | 'DD' | 'ADD' | 'PAD' | 'BHP' | 'BKK' | 'DLL'
+      viewMode: window.innerWidth < 768 ? 'card' : 'table', // Otomatis Mode Kartu di HP, Mode Tabel di Tablet/Desktop
+      expandedPencairanCards: {},
+      rightPanelOpen: false,
+      search: '',
+      filterSumber: 'ALL',
+      filterBidang: 'ALL',
+      hideZero: false,
+      replaceId: null,
+    };
+
     // Sinkronisasi Firebase (Firestore) milik Bos. Dokumen workspaces/{uid}
     // hanya bisa dibaca/ditulis pemiliknya menurut aturan keamanan Firestore.
     const DIRTY_KEY = 'sikdes_menongo_dirty';
@@ -1524,6 +1541,13 @@
       });
 
       return { pendGroup, totalPendapatan, totalSilpa, totalOut, pembiayaanNetto, danaTersedia, totalBelanja, belBidang, sisa, danaPerSumber, sisaPerSumber };
+    }
+
+    function getActiveBudgetObj() {
+      const y = db.years[state.activeYear];
+      if (state.activeStage === 'perubahan') return getResolvedPerubahan(y);
+      if (state.activeStage === 'apbdes') return y.apbdes;
+      return y.rancangan;
     }
 
     function renderAll(shouldSave = true) {
