@@ -1543,6 +1543,14 @@
       return { pendGroup, totalPendapatan, totalSilpa, totalOut, pembiayaanNetto, danaTersedia, totalBelanja, belBidang, sisa, danaPerSumber, sisaPerSumber };
     }
 
+    // Rancangan hanya berisi kegiatan yang Bos input: dari RKPDes (Rutin/Wajib &
+    // Prioritas 1) atau ditambah manual di Rancangan. Kegiatan pola lama tidak tampil
+    // dan tidak ikut dihitung di Rancangan.
+    function isKegiatanRancangan(it) { return !!(it.dariRkp || it.diinput); }
+    function rancanganView(b) {
+      return { pendapatan: b.pendapatan, pembiayaan: b.pembiayaan, belanja: (b.belanja || []).filter(isKegiatanRancangan) };
+    }
+
     function getActiveBudgetObj() {
       const y = db.years[state.activeYear];
       if (state.activeStage === 'perubahan') return getResolvedPerubahan(y);
@@ -1818,8 +1826,9 @@
       }
 
       // ===== RANCANGAN / APBDes / P-APBDes: per sumber dana & per bidang =====
-      const sum = computeSummary(getActiveBudgetObj(), isPerubahan);
-      const belS = belanjaPerSumber(getActiveBudgetObj(), isPerubahan);
+      const budgetObj = st === 'rancangan' ? rancanganView(y.rancangan) : getActiveBudgetObj();
+      const sum = computeSummary(budgetObj, isPerubahan);
+      const belS = belanjaPerSumber(budgetObj, isPerubahan);
       const isBalanced = sum.sisa === 0;
       const isMinus = sum.sisa < 0;
       const stageLabel = isPerubahan ? `P-APBDes ${y.year}` : st === 'rancangan' ? `Rancangan ${y.year}` : `APBDes ${y.year}`;
@@ -2052,7 +2061,7 @@
     function buildBudgetCardsHTML(isRancangan) {
       const y = db.years[state.activeYear];
       const key = isRancangan ? 'rancangan' : 'apbdes';
-      const b = y[key];
+      const b = isRancangan ? rancanganView(y[key]) : y[key];
       const prevB = db.years[y.year - 1] ? db.years[y.year - 1].apbdes : null;
       const sum = computeSummary(b, false);
       const getPrev = (lk, it) => {
@@ -2100,7 +2109,7 @@
       </div>`;
       BIDANG_LIST.forEach((bid) => {
         if (state.filterBidang !== 'ALL' && state.filterBidang !== bid.id) return;
-        const items = b.belanja.filter((it) => it.bidang === bid.id && matchFilters(it, it.jumlah) && (!isRancangan || Number(it.jumlah) > 0));
+        const items = b.belanja.filter((it) => it.bidang === bid.id && matchFilters(it, it.jumlah));
         html += `<div class="bg-slate-800 text-white rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
           <div class="min-w-0">
             <div class="text-[10px] text-emerald-300 font-mono font-bold">${bid.kode}</div>
@@ -2413,7 +2422,7 @@
     function buildBudgetHTML(isRancangan) {
       const y = db.years[state.activeYear];
       const key = isRancangan ? 'rancangan' : 'apbdes';
-      const b = y[key];
+      const b = isRancangan ? rancanganView(y[key]) : y[key];
       const prevB = db.years[y.year - 1] ? db.years[y.year - 1].apbdes : null;
       const sum = computeSummary(b, false);
       const getPrev = (lk, it) => {
@@ -2444,7 +2453,7 @@
       html += `<tr class="row-group"><td class="p-2 font-mono">2.</td><td colspan="${cols - 1}" class="p-2">BELANJA DESA</td></tr>`;
       BIDANG_LIST.forEach((bid) => {
         if (state.filterBidang !== 'ALL' && state.filterBidang !== bid.id) return;
-        const items = b.belanja.filter((it) => it.bidang === bid.id && matchFilters(it, it.jumlah) && (!isRancangan || Number(it.jumlah) > 0));
+        const items = b.belanja.filter((it) => it.bidang === bid.id && matchFilters(it, it.jumlah));
         html += `<tr class="row-sub"><td class="p-2 font-mono">${bid.kode}</td><td colspan="3" class="p-2">${bid.nama}</td><td class="p-2 text-right tabular-nums">${formatRp(sum.belBidang[bid.id])}</td><td colspan="3" class="p-2 text-right"><button onclick="addBelanjaRow('${key}','${bid.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-emerald-50 hover:border-emerald-400 text-emerald-800 text-[11px] font-bold shadow-sm transition">+ Tambah Kegiatan</button></td></tr>`;
         items.forEach((it, idx) => {
           html += `<tr class="data-row">
@@ -2945,11 +2954,11 @@
     };
     window.editBudgetItem = (stageKey, listKey, id, field, val) => {
       const it = db.years[state.activeYear][stageKey][listKey].find((x) => x.id === id);
-      if (it) { it[field] = val; renderRightPanel(); renderTableArea(); persistDB(); }
+      if (it) { it[field] = val; if (listKey === 'belanja') it.diinput = true; renderRightPanel(); renderTableArea(); persistDB(); }
     };
     window.editBudgetText = (stageKey, listKey, id, field, val) => {
       const it = db.years[state.activeYear][stageKey][listKey].find((x) => x.id === id);
-      if (it) { it[field] = val; persistDB(); }
+      if (it) { it[field] = val; if (listKey === 'belanja') it.diinput = true; persistDB(); }
     };
     window.addPendapatanRow = (kelompok, defaultSumber) => {
       const list = db.years[state.activeYear].rancangan.pendapatan;
@@ -2958,7 +2967,7 @@
     };
     window.addBelanjaRow = (stageKey, bidangId) => {
       const list = db.years[state.activeYear][stageKey].belanja;
-      list.push({ id: uid('b'), kode: `${bidangId}.${list.filter((x) => x.bidang === bidangId).length + 1}`, bidang: bidangId, uraian: 'Kegiatan Baru (Klik edit)', volume: '1 Paket', jumlah: 0, sumber: 'DD', ket: '' });
+      list.push({ id: uid('b'), kode: `${bidangId}.${list.filter((x) => x.bidang === bidangId).length + 1}`, bidang: bidangId, uraian: 'Kegiatan Baru (Klik edit)', volume: '1 Paket', jumlah: 0, sumber: 'DD', ket: '', diinput: true });
       renderAll(); showToast('Kegiatan baru ditambahkan.');
     };
     window.deleteBudgetItem = (stageKey, listKey, id) => {
@@ -3173,36 +3182,27 @@
     // Sinkronisasi Tahap & Tahun
     window.pushRkpToRancangan = () => {
       const y = db.years[state.activeYear];
-      const list = y.rkpdes || [];
-      if (list.length === 0) return showToast('Daftar RKPDes masih kosong.', 'error');
+      const list = (y.rkpdes || []).filter((r) => ['Rutin/Wajib', 'Prioritas 1'].includes(r.prioritas));
+      if (list.length === 0) return showToast('Belum ada kegiatan Rutin/Wajib atau Prioritas 1 di RKPDes.', 'error');
       showConfirm(
         `Teruskan RKPDes ke Rancangan APBDes ${y.year}?`,
-        `${list.length} kegiatan dari RKPDes ${y.year} akan diisikan ke Belanja Rancangan APBDes ${y.year} (terhadap Pagu terbaru ${y.year}).`,
+        `${list.length} kegiatan Rutin/Wajib & Prioritas 1 dari RKPDes ${y.year} akan menjadi isi Belanja Rancangan APBDes ${y.year}. Kegiatan pola lama di Rancangan diganti, yang tampil hanya yang Bos isi di RKPDes.`,
         () => {
-          list.forEach((r) => {
-            const ex = y.rancangan.belanja.find((b) => b.uraian.toLowerCase() === r.uraian.toLowerCase() || (b.kode === r.kode && b.bidang === r.bidang));
-            if (ex) {
-              ex.jumlah = Number(r.biaya) || 0;
-              ex.sumber = r.sumber;
-              ex.volume = r.volume;
-              ex.ket = r.ket || ex.ket;
-            } else {
-              y.rancangan.belanja.push({
-                id: uid('b'), kode: r.kode, bidang: r.bidang, uraian: r.uraian,
-                volume: r.volume, jumlah: Number(r.biaya) || 0, sumber: r.sumber, ket: r.ket || 'Dari RKPDes',
-              });
-            }
-          });
+          y.rancangan.belanja = list.map((r) => ({
+            id: uid('b'), kode: r.kode, bidang: r.bidang, uraian: r.uraian,
+            volume: r.volume, jumlah: Number(r.biaya) || 0, sumber: r.sumber,
+            ket: r.ket || 'Dari RKPDes', dariRkp: true, prioritas: r.prioritas,
+          }));
           state.activeStage = 'rancangan';
           renderAll();
-          showToast(`${list.length} kegiatan RKPDes diteruskan ke Rancangan APBDes ${y.year}.`);
+          showToast(`${list.length} kegiatan RKPDes (Rutin & Prioritas 1) diteruskan ke Rancangan APBDes ${y.year}.`);
         }
       );
     };
     window.pushRancanganToApbdes = () => {
       const yr = state.activeYear;
       showConfirm(`Tetapkan APBDes ${yr}?`, `Data Rancangan ${yr} akan disalin ke APBDes ${yr}.`, () => {
-        db.years[yr].apbdes = deepClone(db.years[yr].rancangan);
+        db.years[yr].apbdes = deepClone(rancanganView(db.years[yr].rancangan));
         state.activeStage = 'apbdes';
         renderAll(); showToast(`APBDes ${yr} ditetapkan.`);
       });
