@@ -1715,7 +1715,7 @@
               <h2 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">${titles[st]}</h2>
               <p class="text-[11px] text-slate-500 mt-0.5">${
                 st === 'rkpdes'
-                  ? `Sisa pagu di panel pantauan = Pagu ${y.year} dikurangi usulan RKPDes per sumber dana, berkurang otomatis saat Bos mengisi.`
+                  ? `RKPDes mengikuti pagu tahun sebelumnya (${y.year - 1}) sebagai acuan. Rancangan mengikuti pagu terbaru dari menu Pagu.`
                   : st === 'pencairan'
                   ? `Kontrol realisasi kas &amp; pencairan bulanan (Jan–Des). Acuan Pagu otomatis: <strong>${hasActivePerubahan(y) ? 'P-APBDes' : 'APBDes'} ${y.year}</strong>.`
                   : 'Edit angka, <strong>volume</strong> &amp; keterangan langsung di tabel. Judul kolom atas terkunci saat scroll.'
@@ -1784,8 +1784,8 @@
 
       // ===== RKPDes: tahun sebelumnya per sumber & belanja; sisa pagu tahun ini berkurang saat input =====
       if (st === 'rkpdes') {
-        const sumPagu = computeSummary(y.rancangan, false);
         const sumPrev = prevY ? computeSummary(prevY.apbdes, false) : null;
+        const sumPagu = sumPrev || computeSummary(y.rancangan, false);
         const belPrev = prevY ? belanjaPerSumber(prevY.apbdes) : {};
         const usulBySumber = { DD: 0, ADD: 0, PAD: 0, BHP: 0, BKK: 0, DLL: 0 };
         let totalAll = 0;
@@ -1799,18 +1799,18 @@
           mobStrip.innerHTML = `
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
               <div><span class="text-[10px] text-slate-500 block">Usulan RKP ${y.year}</span><strong class="tabular-nums text-emerald-900">Rp ${formatRp(totalAll)}</strong></div>
-              <div><span class="text-[10px] text-slate-500 block">Sisa Pagu ${y.year}</span><strong class="tabular-nums ${sisaTotal < 0 ? 'text-rose-600' : 'text-sky-700'}">Rp ${formatRp(sisaTotal)}</strong></div>
+              <div><span class="text-[10px] text-slate-500 block">Sisa vs Pagu ${y.year - 1}</span><strong class="tabular-nums ${sisaTotal < 0 ? 'text-rose-600' : 'text-sky-700'}">Rp ${formatRp(sisaTotal)}</strong></div>
             </div>
             <button onclick="toggleRightPanel(true)" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-700 text-white font-bold text-[11px] shadow-sm">📊 Rincian</button>`;
         }
         panel.innerHTML = `
           ${head(`Pantauan RKPDes ${y.year}`)}
           <div class="space-y-1.5 text-xs">
-            ${row(`Pagu ${y.year} (dari tahap Pagu)`, sumPagu.danaTersedia, 'bg-emerald-50 border-emerald-200 text-emerald-900')}
+            ${row(`Pagu Acuan ${y.year - 1} (tahun sebelumnya)`, sumPagu.danaTersedia, 'bg-emerald-50 border-emerald-200 text-emerald-900')}
             ${row(`Total Usulan RKPDes ${y.year}`, totalAll)}
-            ${row(`Sisa Pagu ${y.year}`, sisaTotal, sisaTotal < 0 ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-sky-50 border-sky-200 text-sky-900')}
+            ${row(`Sisa vs Pagu ${y.year - 1}`, sisaTotal, sisaTotal < 0 ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-sky-50 border-sky-200 text-sky-900')}
           </div>
-          <div class="border-t pt-2.5">${secTitle(`Sisa Pagu ${y.year} per Sumber Dana`)}
+          <div class="border-t pt-2.5">${secTitle(`Sisa vs Pagu ${y.year - 1} per Sumber Dana`)}
             <div class="grid grid-cols-[52px_1fr_1fr] gap-x-2 text-[10px] font-bold text-slate-400 uppercase px-1 pb-1"><span>Sumber</span><span class="text-right">Usulan</span><span class="text-right">Sisa</span></div>
             <div class="space-y-1 text-[11px]">
               ${SUMBER_LIST.map((s) => {
@@ -1819,7 +1819,7 @@
                 return `<div class="grid grid-cols-[52px_1fr_1fr] gap-x-2 items-center px-2 py-1.5 rounded border ${cls}"><span class="font-bold">${s}</span><span class="text-right tabular-nums">${formatRp(usulBySumber[s])}</span><span class="text-right tabular-nums font-bold">${formatRp(sisaS)}</span></div>`;
               }).join('')}
             </div>
-            <p class="text-[11px] text-slate-500 mt-1.5">Sisa = Pagu ${y.year} dikurangi usulan RKPDes. Setiap Bos mengisi kolom Pagu RKP ${y.year}, sisa sumber dananya langsung berkurang.</p>
+            <p class="text-[11px] text-slate-500 mt-1.5">RKPDes mengikuti pagu tahun sebelumnya (${y.year - 1}): sisa = pagu ${y.year - 1} dikurangi usulan, berkurang otomatis saat Bos mengisi. Rancangan nanti mengikuti pagu terbaru yang Bos isi di menu Pagu.</p>
           </div>
           ${sumPrev ? sumberTable(`Tahun Sebelumnya ${y.year - 1} per Sumber Dana`, sumPrev.danaPerSumber, belPrev, `Dana ${y.year - 1}`, `Belanja ${y.year - 1}`) : ''}`;
         return;
