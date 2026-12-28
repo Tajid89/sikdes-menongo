@@ -1672,12 +1672,6 @@
         const defaultRef = db.years[y.year - 1] ? y.year - 1 : yrs[0];
         if (!state.rkpRefYear || !db.years[state.rkpRefYear]) state.rkpRefYear = defaultRef;
         actions += `<button onclick="openRkpImportModal()" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow-sm transition">📥 Ambil Data Tahun Sebelumnya</button>`;
-        actions += `<div class="flex items-center gap-1.5 text-xs bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5">
-          <span class="text-amber-800 font-semibold">Acuan Pagu:</span>
-          <select onchange="state.rkpRefYear=Number(this.value); renderRightPanel(); renderTableArea();" class="bg-transparent font-bold text-amber-900 outline-none">
-            ${yrs.map((yr) => `<option value="${yr}" ${yr === state.rkpRefYear ? 'selected' : ''}>TA ${yr} ${yr === y.year - 1 ? '(Thn Lalu)' : ''}</option>`).join('')}
-          </select>
-        </div>`;
         actions += `<button onclick="pushRkpToRancangan()" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition">➡️ Teruskan ke Rancangan ${y.year}</button>`;
       }
       if (st === 'rancangan') {
@@ -1713,7 +1707,7 @@
               <h2 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">${titles[st]}</h2>
               <p class="text-[11px] text-slate-500 mt-0.5">${
                 st === 'rkpdes'
-                  ? `Acuan RKPDes ${y.year} memakai Pagu Indikatif TA ${state.rkpRefYear || y.year - 1}. Kolom Volume &amp; judul tabel tetap terlihat saat scroll.`
+                  ? `Sisa pagu di panel pantauan = Pagu ${y.year} dikurangi usulan RKPDes per sumber dana, berkurang otomatis saat Bos mengisi.`
                   : st === 'pencairan'
                   ? `Kontrol realisasi kas &amp; pencairan bulanan (Jan–Des). Acuan Pagu otomatis: <strong>${hasActivePerubahan(y) ? 'P-APBDes' : 'APBDes'} ${y.year}</strong>.`
                   : 'Edit angka, <strong>volume</strong> &amp; keterangan langsung di tabel. Judul kolom atas terkunci saat scroll.'
@@ -1725,18 +1719,66 @@
       `;
     }
 
-    function renderRightPanel() {
+        function renderRightPanel() {
       const panel = document.getElementById('right-panel');
       const mobStrip = document.getElementById('mobile-summary-strip');
       if (state.activeStage === 'pencairan') return;
       const y = db.years[state.activeYear];
       const st = state.activeStage;
       const isPerubahan = st === 'perubahan';
+      const prevY = db.years[y.year - 1] || null;
       const drawerCloseBtn = `<button onclick="toggleRightPanel(false)" class="lg:hidden px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">✕ Tutup</button>`;
+      const head = (title) => `<div class="flex items-center justify-between border-b pb-2"><span class="text-xs font-extrabold text-emerald-900 uppercase tracking-wider">📊 ${title}</span>${drawerCloseBtn}</div>`;
+      const secTitle = (t) => `<div class="text-[11px] font-extrabold text-slate-700 uppercase tracking-wide mb-1.5">${t}</div>`;
+      const row = (label, val, cls = 'bg-slate-50 border-slate-100') => `<div class="flex justify-between items-center px-2.5 py-1.5 rounded-lg border ${cls}"><span>${label}</span><span class="tabular-nums font-bold">${formatRp(val)}</span></div>`;
+      const belanjaPerSumber = (budget, perubahan = false) => {
+        const m = { DD: 0, ADD: 0, PAD: 0, BHP: 0, BKK: 0, DLL: 0 };
+        (budget.belanja || []).forEach((it) => { if (m[it.sumber] !== undefined) m[it.sumber] += perubahan ? (Number(it.jumlahPerubahan) || 0) : (Number(it.jumlah) || 0); });
+        return m;
+      };
+      const sumberTable = (title, danaMap, belMap, danaLabel, belLabel) => `
+        <div class="border-t pt-2.5">${secTitle(title)}
+          <div class="grid grid-cols-[52px_1fr_1fr] gap-x-2 text-[10px] font-bold text-slate-400 uppercase px-1 pb-1"><span>Sumber</span><span class="text-right">${danaLabel}</span><span class="text-right">${belLabel}</span></div>
+          <div class="space-y-1 text-[11px]">
+            ${SUMBER_LIST.map((s) => `<div class="grid grid-cols-[52px_1fr_1fr] gap-x-2 items-center px-2 py-1.5 rounded border bg-slate-50 border-slate-100"><span class="font-bold">${s}</span><span class="text-right tabular-nums">${formatRp(danaMap[s] || 0)}</span><span class="text-right tabular-nums font-semibold">${formatRp(belMap[s] || 0)}</span></div>`).join('')}
+          </div>
+        </div>`;
+      const bidangRows = (sum) => `
+        <div class="border-t pt-2.5">${secTitle('Belanja per Bidang')}
+          <div class="space-y-1 text-[11px]">
+            ${BIDANG_LIST.map((bid) => row(`${bid.kode} ${bid.nama.replace('BIDANG ', '')}`, sum.belBidang[bid.id] || 0)).join('')}
+          </div>
+        </div>`;
 
+      // ===== PAGU: ringkasan input pagu tahun sebelumnya & tahun ini per sumber =====
+      if (st === 'pagu') {
+        const sumNow = computeSummary(y.rancangan, false);
+        const sumPrev = prevY ? computeSummary(prevY.apbdes, false) : null;
+        if (mobStrip) {
+          mobStrip.innerHTML = `
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+              <div><span class="text-[10px] text-slate-500 block">Pagu ${y.year}</span><strong class="tabular-nums text-emerald-900">Rp ${formatRp(sumNow.danaTersedia)}</strong></div>
+              ${sumPrev ? `<div><span class="text-[10px] text-slate-500 block">Pagu ${y.year - 1}</span><strong class="tabular-nums text-slate-700">Rp ${formatRp(sumPrev.danaTersedia)}</strong></div>` : ''}
+            </div>
+            <button onclick="toggleRightPanel(true)" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-700 text-white font-bold text-[11px] shadow-sm">📊 Rincian</button>`;
+        }
+        panel.innerHTML = `
+          ${head(`Ringkasan Pagu ${y.year}`)}
+          <div class="space-y-1.5 text-xs">
+            ${row(`Total Pagu ${y.year} (Pendapatan + SiLPA)`, sumNow.danaTersedia, 'bg-emerald-50 border-emerald-200 text-emerald-900')}
+            ${sumPrev ? row(`Total Pagu ${y.year - 1}`, sumPrev.danaTersedia) : ''}
+            ${sumPrev ? row(`Selisih ${y.year} terhadap ${y.year - 1}`, sumNow.danaTersedia - sumPrev.danaTersedia, sumNow.danaTersedia - sumPrev.danaTersedia < 0 ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-sky-50 border-sky-200 text-sky-900') : ''}
+          </div>
+          ${sumberTable(`Input Pagu per Sumber Dana`, sumPrev ? sumPrev.danaPerSumber : {}, sumNow.danaPerSumber, `Pagu ${y.year - 1}`, `Pagu ${y.year}`)}
+          <p class="text-[11px] text-slate-500">Angka Pagu ${y.year} mengikuti isian Bos di tahap Pagu ini (pendapatan + SiLPA per sumber dana).</p>`;
+        return;
+      }
+
+      // ===== RKPDes: tahun sebelumnya per sumber & belanja; sisa pagu tahun ini berkurang saat input =====
       if (st === 'rkpdes') {
-        const refYr = state.rkpRefYear && db.years[state.rkpRefYear] ? state.rkpRefYear : (db.years[y.year - 1] ? y.year - 1 : y.year);
-        const refSum = computeSummary(db.years[refYr].apbdes, false);
+        const sumPagu = computeSummary(y.rancangan, false);
+        const sumPrev = prevY ? computeSummary(prevY.apbdes, false) : null;
+        const belPrev = prevY ? belanjaPerSumber(prevY.apbdes) : {};
         const usulBySumber = { DD: 0, ADD: 0, PAD: 0, BHP: 0, BKK: 0, DLL: 0 };
         let totalAll = 0;
         (y.rkpdes || []).forEach((it) => {
@@ -1744,49 +1786,43 @@
           totalAll += v;
           if (usulBySumber[it.sumber] !== undefined) usulBySumber[it.sumber] += v;
         });
-        const selisihPagu = refSum.danaTersedia - totalAll;
+        const sisaTotal = sumPagu.danaTersedia - totalAll;
         if (mobStrip) {
           mobStrip.innerHTML = `
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
               <div><span class="text-[10px] text-slate-500 block">Usulan RKP ${y.year}</span><strong class="tabular-nums text-emerald-900">Rp ${formatRp(totalAll)}</strong></div>
-              <div><span class="text-[10px] text-slate-500 block">Sisa vs Pagu ${refYr}</span><strong class="tabular-nums ${selisihPagu < 0 ? 'text-rose-600' : 'text-sky-700'}">Rp ${formatRp(selisihPagu)}</strong></div>
+              <div><span class="text-[10px] text-slate-500 block">Sisa Pagu ${y.year}</span><strong class="tabular-nums ${sisaTotal < 0 ? 'text-rose-600' : 'text-sky-700'}">Rp ${formatRp(sisaTotal)}</strong></div>
             </div>
-            <button onclick="toggleRightPanel(true)" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-700 text-white font-bold text-[11px] shadow-sm">📊 Rincian</button>
-          `;
+            <button onclick="toggleRightPanel(true)" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-700 text-white font-bold text-[11px] shadow-sm">📊 Rincian</button>`;
         }
         panel.innerHTML = `
-          <div class="flex items-center justify-between border-b pb-2">
-            <span class="text-xs font-extrabold text-emerald-900 uppercase tracking-wider">📊 Pantauan RKPDes ${y.year}</span>
-            ${drawerCloseBtn}
-          </div>
-          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-semibold">
-            📌 Acuan Pagu Indikatif: TA ${refYr} (Rp ${formatRp(refSum.danaTersedia)})
-          </div>
+          ${head(`Pantauan RKPDes ${y.year}`)}
           <div class="space-y-1.5 text-xs">
-            <div class="flex justify-between p-2 rounded-lg bg-slate-50 border"><span>Acuan Pagu TA ${refYr}</span><strong class="tabular-nums">Rp ${formatRp(refSum.danaTersedia)}</strong></div>
-            <div class="flex justify-between p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900"><span>Total Usulan RKPDes ${y.year}</span><strong class="tabular-nums">Rp ${formatRp(totalAll)}</strong></div>
-            <div class="flex justify-between p-2 rounded-lg border ${selisihPagu < 0 ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-sky-50 border-sky-200 text-sky-900'}"><span>Sisa / (Lebih) Pagu</span><strong class="tabular-nums">Rp ${formatRp(selisihPagu)}</strong></div>
+            ${row(`Pagu ${y.year} (dari tahap Pagu)`, sumPagu.danaTersedia, 'bg-emerald-50 border-emerald-200 text-emerald-900')}
+            ${row(`Total Usulan RKPDes ${y.year}`, totalAll)}
+            ${row(`Sisa Pagu ${y.year}`, sisaTotal, sisaTotal < 0 ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-sky-50 border-sky-200 text-sky-900')}
           </div>
-          <div class="border-t pt-2.5">
-            <div class="text-[11px] font-extrabold text-slate-700 uppercase mb-1.5">Sisa per Sumber Dana (vs TA ${refYr})</div>
+          <div class="border-t pt-2.5">${secTitle(`Sisa Pagu ${y.year} per Sumber Dana`)}
+            <div class="grid grid-cols-[52px_1fr_1fr] gap-x-2 text-[10px] font-bold text-slate-400 uppercase px-1 pb-1"><span>Sumber</span><span class="text-right">Usulan</span><span class="text-right">Sisa</span></div>
             <div class="space-y-1 text-[11px]">
               ${SUMBER_LIST.map((s) => {
-                const paguS = refSum.danaPerSumber[s] || 0;
-                const sisaS = paguS - usulBySumber[s];
+                const sisaS = (sumPagu.danaPerSumber[s] || 0) - usulBySumber[s];
                 const cls = sisaS === 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : sisaS < 0 ? 'bg-rose-50 border-rose-300 text-rose-800 font-bold' : 'bg-sky-50 border-sky-200 text-sky-900';
-                return `<div class="flex justify-between px-2 py-1.5 rounded border ${cls}">
-                  <span class="font-semibold">${s}</span>
-                  <span class="tabular-nums font-bold">${formatRp(sisaS)}</span>
-                </div>`;
+                return `<div class="grid grid-cols-[52px_1fr_1fr] gap-x-2 items-center px-2 py-1.5 rounded border ${cls}"><span class="font-bold">${s}</span><span class="text-right tabular-nums">${formatRp(usulBySumber[s])}</span><span class="text-right tabular-nums font-bold">${formatRp(sisaS)}</span></div>`;
               }).join('')}
             </div>
-          </div>`;
+            <p class="text-[11px] text-slate-500 mt-1.5">Sisa = Pagu ${y.year} dikurangi usulan RKPDes. Setiap Bos mengisi kolom Pagu RKP ${y.year}, sisa sumber dananya langsung berkurang.</p>
+          </div>
+          ${sumPrev ? sumberTable(`Tahun Sebelumnya ${y.year - 1} per Sumber Dana`, sumPrev.danaPerSumber, belPrev, `Dana ${y.year - 1}`, `Belanja ${y.year - 1}`) : ''}`;
         return;
       }
 
+      // ===== RANCANGAN / APBDes / P-APBDes: per sumber dana & per bidang =====
       const sum = computeSummary(getActiveBudgetObj(), isPerubahan);
+      const belS = belanjaPerSumber(getActiveBudgetObj(), isPerubahan);
       const isBalanced = sum.sisa === 0;
       const isMinus = sum.sisa < 0;
+      const stageLabel = isPerubahan ? `P-APBDes ${y.year}` : st === 'rancangan' ? `Rancangan ${y.year}` : `APBDes ${y.year}`;
 
       if (mobStrip) {
         const badgeCls = isBalanced ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : isMinus ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-amber-100 text-amber-900 border-amber-300';
@@ -1797,8 +1833,7 @@
             <div><span class="text-[10px] text-slate-500 block">Total Belanja</span><strong class="tabular-nums text-slate-800">Rp ${formatRp(sum.totalBelanja)}</strong></div>
             <span class="px-2 py-0.5 rounded-lg border font-extrabold text-[11px] tabular-nums ${badgeCls}">Sisa: ${badgeTxt}</span>
           </div>
-          <button onclick="toggleRightPanel(true)" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-700 text-white font-bold text-[11px] shadow-sm">📊 Sumber</button>
-        `;
+          <button onclick="toggleRightPanel(true)" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-700 text-white font-bold text-[11px] shadow-sm">📊 Rincian</button>`;
       }
 
       const statusBadge = isBalanced
@@ -1808,34 +1843,27 @@
         : `<div class="p-3 rounded-xl bg-amber-500 text-slate-900 text-center shadow-sm"><div class="text-[11px] font-semibold">Status Keseimbangan</div><div class="text-sm font-extrabold mt-0.5">⚠️ SURPLUS / SISA DANA</div></div>`;
 
       panel.innerHTML = `
-        <div class="flex items-center justify-between border-b pb-2">
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs font-extrabold text-emerald-900 uppercase tracking-wider">📊 Pantauan Live ${y.year}</span>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${isPerubahan ? 'P-APBDes' : st.toUpperCase()}</span>
-          </div>
-          ${drawerCloseBtn}
-        </div>
+        ${head(`Pantauan ${stageLabel}`)}
         ${statusBadge}
         <div class="space-y-1.5 text-xs">
-          <div class="flex justify-between items-center p-2 rounded-lg bg-slate-50 border border-slate-100"><span class="text-slate-600">Total Pendapatan</span><span class="font-bold tabular-nums">Rp ${formatRp(sum.totalPendapatan)}</span></div>
-          <div class="flex justify-between items-center p-2 rounded-lg bg-slate-50 border border-slate-100"><span class="text-slate-600">Pembiayaan Netto</span><span class="font-bold tabular-nums">Rp ${formatRp(sum.pembiayaanNetto)}</span></div>
-          <div class="flex justify-between items-center p-2 rounded-lg bg-emerald-50 border border-emerald-200"><span class="text-emerald-800 font-semibold">Total Dana Tersedia</span><span class="font-extrabold text-emerald-900 tabular-nums">Rp ${formatRp(sum.danaTersedia)}</span></div>
-          <div class="flex justify-between items-center p-2 rounded-lg bg-slate-50 border border-slate-100"><span class="text-slate-600">Total Belanja</span><span class="font-bold tabular-nums">Rp ${formatRp(sum.totalBelanja)}</span></div>
-          <div class="flex justify-between items-center p-2.5 rounded-lg border ${isBalanced ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : isMinus ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-amber-50 border-amber-300 text-amber-900'}">
-            <span class="font-bold">Sisa Dana</span><span class="font-extrabold tabular-nums">Rp ${formatRp(sum.sisa)}</span>
-          </div>
+          ${row('Total Pendapatan', sum.totalPendapatan)}
+          ${row('Pembiayaan Netto (SiLPA - Pengeluaran)', sum.pembiayaanNetto)}
+          ${row('Total Dana Tersedia', sum.danaTersedia, 'bg-emerald-50 border-emerald-200 text-emerald-900')}
+          ${row('Total Belanja', sum.totalBelanja)}
+          ${row('Sisa Dana', sum.sisa, isBalanced ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : isMinus ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-amber-50 border-amber-300 text-amber-900')}
         </div>
-        <div class="border-t pt-3">
-          <div class="text-[11px] font-extrabold text-slate-700 uppercase tracking-wide mb-2">Kontrol Sisa per Sumber Dana</div>
-          <div class="grid grid-cols-1 gap-1.5 text-xs">
+        <div class="border-t pt-2.5">${secTitle('Per Sumber Dana')}
+          <div class="grid grid-cols-[52px_1fr_1fr] gap-x-2 text-[10px] font-bold text-slate-400 uppercase px-1 pb-1"><span>Sumber</span><span class="text-right">Belanja</span><span class="text-right">Sisa</span></div>
+          <div class="space-y-1 text-[11px]">
             ${SUMBER_LIST.map((s) => {
               const v = sum.sisaPerSumber[s];
-              const cls = v === 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : v < 0 ? 'bg-rose-50 border-rose-300 text-rose-800 font-extrabold' : 'bg-sky-50 border-sky-200 text-sky-900';
-              return `<div class="flex items-center justify-between px-2.5 py-2 rounded-lg border ${cls}"><span class="font-semibold">${SUMBER_LABELS[s]}</span><span class="tabular-nums font-bold">${formatRp(v)}</span></div>`;
+              const cls = v === 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : v < 0 ? 'bg-rose-50 border-rose-300 text-rose-800 font-bold' : 'bg-sky-50 border-sky-200 text-sky-900';
+              return `<div class="grid grid-cols-[52px_1fr_1fr] gap-x-2 items-center px-2 py-1.5 rounded border ${cls}"><span class="font-bold">${s}</span><span class="text-right tabular-nums">${formatRp(belS[s] || 0)}</span><span class="text-right tabular-nums font-bold">${formatRp(v)}</span></div>`;
             }).join('')}
           </div>
+          <p class="text-[11px] text-slate-500 mt-1.5">Sisa per sumber = dana sumber itu (pendapatan + SiLPA) dikurangi belanja dari sumber yang sama.</p>
         </div>
-      `;
+        ${bidangRows(sum)}`;
     }
 
     // =========================================================================
@@ -2040,7 +2068,7 @@
         <span class="text-xs font-extrabold tabular-nums">Rp ${formatRp(sum.totalPendapatan)}</span>
       </div>`;
       PEND_GROUPS.forEach((grp) => {
-        const items = b.pendapatan.filter((it) => it.kelompok === grp.id && matchFilters(it, it.jumlah));
+        const items = b.pendapatan.filter((it) => it.kelompok === grp.id && matchFilters(it, it.jumlah) && (!isRancangan || Number(it.jumlah) > 0));
         if (items.length === 0 && state.hideZero) return;
         html += `<div class="text-[11px] font-extrabold text-slate-600 px-1 pt-1 flex justify-between"><span>${grp.id} ${grp.nama}</span><span class="tabular-nums">Rp ${formatRp(sum.pendGroup[grp.id])}</span></div>`;
         items.forEach((it) => {
@@ -2060,7 +2088,6 @@
                 <input inputmode="numeric" class="num-input mobile-card-input mt-0.5 font-extrabold" value="${formatRp(it.jumlah)}" onfocus="this.value=${Number(it.jumlah)||0}" onblur="editBudgetItem('${key}','pendapatan','${it.id}','jumlah',parseNum(this.value))" />
               </div>
             </div>
-            ${isRancangan ? `<div class="flex justify-between text-[11px] bg-slate-50 px-2.5 py-1 rounded-lg text-slate-500"><span>APBDes ${y.year - 1}:</span><strong class="tabular-nums">Rp ${formatRp(getPrev('pendapatan', it))}</strong></div>` : ''}
             <input type="text" class="ket-input mobile-card-input" placeholder="Keterangan..." value="${esc(it.ket)}" onchange="editBudgetText('${key}','pendapatan','${it.id}','ket',this.value)" />
           </div>`;
         });
@@ -2073,7 +2100,7 @@
       </div>`;
       BIDANG_LIST.forEach((bid) => {
         if (state.filterBidang !== 'ALL' && state.filterBidang !== bid.id) return;
-        const items = b.belanja.filter((it) => it.bidang === bid.id && matchFilters(it, it.jumlah));
+        const items = b.belanja.filter((it) => it.bidang === bid.id && matchFilters(it, it.jumlah) && (!isRancangan || Number(it.jumlah) > 0));
         html += `<div class="bg-slate-800 text-white rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
           <div class="min-w-0">
             <div class="text-[10px] text-emerald-300 font-mono font-bold">${bid.kode}</div>
@@ -2102,7 +2129,6 @@
                 <input inputmode="numeric" class="num-input mobile-card-input mt-0.5 font-extrabold" value="${formatRp(it.jumlah)}" onfocus="this.value=${Number(it.jumlah)||0}" onblur="editBudgetItem('${key}','belanja','${it.id}','jumlah',parseNum(this.value))" />
               </div>
             </div>
-            ${isRancangan ? `<div class="flex justify-between text-[11px] bg-slate-50 px-2.5 py-1 rounded-lg text-slate-500"><span>APBDes ${y.year - 1}:</span><strong class="tabular-nums">Rp ${formatRp(getPrev('belanja', it))}</strong></div>` : ''}
             <input type="text" class="ket-input mobile-card-input" placeholder="Keterangan..." value="${esc(it.ket)}" onchange="editBudgetText('${key}','belanja','${it.id}','ket',this.value)" />
           </div>`;
         });
@@ -2113,7 +2139,7 @@
         <span class="text-xs font-extrabold">3. PEMBIAYAAN DESA (SiLPA)</span>
         <span class="text-xs font-extrabold tabular-nums">Netto: Rp ${formatRp(sum.pembiayaanNetto)}</span>
       </div>`;
-      b.pembiayaan.filter((it) => matchFilters(it, it.jumlah)).forEach((it) => {
+      b.pembiayaan.filter((it) => matchFilters(it, it.jumlah) && (!isRancangan || Number(it.jumlah) > 0)).forEach((it) => {
         html += `<div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
           <div class="flex items-center justify-between">
             <span class="font-mono text-xs font-bold text-slate-600">${esc(it.kode)} • ${esc(it.uraian)}</span>
@@ -2395,39 +2421,37 @@
         const f = (prevB[lk] || []).find((x) => x.id === it.id || x.kode === it.kode || x.uraian === it.uraian);
         return f ? Number(f.jumlah) || 0 : 0;
       };
-      const cols = isRancangan ? 9 : 8;
+      const cols = 8;
       let html = `<tr class="row-group"><td class="p-2 font-mono">1.</td><td colspan="${cols - 1}" class="p-2">PENDAPATAN DESA</td></tr>`;
       PEND_GROUPS.forEach((grp) => {
-        const items = b.pendapatan.filter((it) => it.kelompok === grp.id && matchFilters(it, it.jumlah));
+        const items = b.pendapatan.filter((it) => it.kelompok === grp.id && matchFilters(it, it.jumlah) && (!isRancangan || Number(it.jumlah) > 0));
         if (items.length === 0 && state.hideZero) return;
-        html += `<tr class="row-sub"><td class="p-2 font-mono">${grp.id}</td><td colspan="${isRancangan ? 4 : 3}" class="p-2">${grp.nama}</td><td class="p-2 text-right tabular-nums">${formatRp(sum.pendGroup[grp.id])}</td><td colspan="3"></td></tr>`;
+        html += `<tr class="row-sub"><td class="p-2 font-mono">${grp.id}</td><td colspan="3" class="p-2">${grp.nama}</td><td class="p-2 text-right tabular-nums">${formatRp(sum.pendGroup[grp.id])}</td><td colspan="3"></td></tr>`;
         items.forEach((it, idx) => {
           html += `<tr class="data-row">
             <td class="p-1.5 font-mono text-slate-600">${esc(it.kode)}</td>
             <td class="p-1.5 text-center text-slate-400 font-medium">${idx + 1}</td>
             <td class="p-1.5 font-medium">${esc(it.uraian)}</td>
             <td class="p-1.5"><input class="vol-input" placeholder="1 Tahun" value="${esc(it.volume)}" onchange="editBudgetText('${key}','pendapatan','${it.id}','volume',this.value)" /></td>
-            ${isRancangan ? `<td class="p-1.5 text-right tabular-nums text-slate-500">${formatRp(getPrev('pendapatan', it))}</td>` : ''}
             <td class="p-1.5"><input inputmode="numeric" class="num-input" value="${formatRp(it.jumlah)}" onfocus="this.value=${Number(it.jumlah)||0}" onblur="editBudgetItem('${key}','pendapatan','${it.id}','jumlah',parseNum(this.value))" /></td>
             <td class="p-1.5 text-center font-bold text-slate-700">${esc(it.sumber)}</td>
             <td class="p-1.5"><input type="text" class="ket-input" value="${esc(it.ket)}" onchange="editBudgetText('${key}','pendapatan','${it.id}','ket',this.value)" /></td><td></td>
           </tr>`;
         });
       });
-      html += `<tr class="row-total"><td colspan="${isRancangan ? 5 : 4}" class="p-2.5 text-right">JUMLAH PENDAPATAN</td><td class="p-2.5 text-right tabular-nums">Rp ${formatRp(sum.totalPendapatan)}</td><td colspan="3"></td></tr>`;
+      html += `<tr class="row-total"><td colspan="4" class="p-2.5 text-right">JUMLAH PENDAPATAN</td><td class="p-2.5 text-right tabular-nums">Rp ${formatRp(sum.totalPendapatan)}</td><td colspan="3"></td></tr>`;
 
       html += `<tr class="row-group"><td class="p-2 font-mono">2.</td><td colspan="${cols - 1}" class="p-2">BELANJA DESA</td></tr>`;
       BIDANG_LIST.forEach((bid) => {
         if (state.filterBidang !== 'ALL' && state.filterBidang !== bid.id) return;
-        const items = b.belanja.filter((it) => it.bidang === bid.id && matchFilters(it, it.jumlah));
-        html += `<tr class="row-sub"><td class="p-2 font-mono">${bid.kode}</td><td colspan="${isRancangan ? 4 : 3}" class="p-2">${bid.nama}</td><td class="p-2 text-right tabular-nums">${formatRp(sum.belBidang[bid.id])}</td><td colspan="3" class="p-2 text-right"><button onclick="addBelanjaRow('${key}','${bid.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-emerald-50 hover:border-emerald-400 text-emerald-800 text-[11px] font-bold shadow-sm transition">+ Tambah Kegiatan</button></td></tr>`;
+        const items = b.belanja.filter((it) => it.bidang === bid.id && matchFilters(it, it.jumlah) && (!isRancangan || Number(it.jumlah) > 0));
+        html += `<tr class="row-sub"><td class="p-2 font-mono">${bid.kode}</td><td colspan="3" class="p-2">${bid.nama}</td><td class="p-2 text-right tabular-nums">${formatRp(sum.belBidang[bid.id])}</td><td colspan="3" class="p-2 text-right"><button onclick="addBelanjaRow('${key}','${bid.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-emerald-50 hover:border-emerald-400 text-emerald-800 text-[11px] font-bold shadow-sm transition">+ Tambah Kegiatan</button></td></tr>`;
         items.forEach((it, idx) => {
           html += `<tr class="data-row">
             <td class="p-1.5"><input class="inline-text font-mono w-20 text-slate-600" value="${esc(it.kode)}" onchange="editBudgetText('${key}','belanja','${it.id}','kode',this.value)" /></td>
             <td class="p-1.5 text-center text-slate-400 font-medium">${idx + 1}</td>
             <td class="p-1.5"><input class="inline-text font-medium" value="${esc(it.uraian)}" onchange="editBudgetText('${key}','belanja','${it.id}','uraian',this.value)" /></td>
             <td class="p-1.5"><input class="vol-input" placeholder="1 Paket" value="${esc(it.volume)}" onchange="editBudgetText('${key}','belanja','${it.id}','volume',this.value)" /></td>
-            ${isRancangan ? `<td class="p-1.5 text-right tabular-nums text-slate-500">${formatRp(getPrev('belanja', it))}</td>` : ''}
             <td class="p-1.5"><input inputmode="numeric" class="num-input" value="${formatRp(it.jumlah)}" onfocus="this.value=${Number(it.jumlah)||0}" onblur="editBudgetItem('${key}','belanja','${it.id}','jumlah',parseNum(this.value))" /></td>
             <td class="p-1.5 text-center"><select class="text-xs border border-slate-300 rounded-lg px-1.5 py-1 bg-white font-bold" onchange="editBudgetItem('${key}','belanja','${it.id}','sumber',this.value)">${SUMBER_LIST.map((s) => `<option value="${s}" ${it.sumber === s ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
             <td class="p-1.5"><input type="text" class="ket-input" value="${esc(it.ket)}" onchange="editBudgetText('${key}','belanja','${it.id}','ket',this.value)" /></td>
@@ -2435,23 +2459,22 @@
           </tr>`;
         });
       });
-      html += `<tr class="row-total"><td colspan="${isRancangan ? 5 : 4}" class="p-2.5 text-right">JUMLAH BELANJA</td><td class="p-2.5 text-right tabular-nums">Rp ${formatRp(sum.totalBelanja)}</td><td colspan="3"></td></tr>`;
+      html += `<tr class="row-total"><td colspan="4" class="p-2.5 text-right">JUMLAH BELANJA</td><td class="p-2.5 text-right tabular-nums">Rp ${formatRp(sum.totalBelanja)}</td><td colspan="3"></td></tr>`;
 
       html += `<tr class="row-group"><td class="p-2 font-mono">3.</td><td colspan="${cols - 1}" class="p-2">PEMBIAYAAN DESA</td></tr>`;
       b.pembiayaan.forEach((it, idx) => {
-        if (!matchFilters(it, it.jumlah)) return;
+        if (!matchFilters(it, it.jumlah) || (isRancangan && !(Number(it.jumlah) > 0))) return;
         html += `<tr class="data-row">
           <td class="p-1.5 font-mono text-slate-600">${esc(it.kode)}</td>
           <td class="p-1.5 text-center text-slate-400 font-medium">${idx + 1}</td>
           <td class="p-1.5 font-medium">${esc(it.uraian)}</td>
           <td class="p-1.5"><input class="vol-input" placeholder="1 Tahun" value="${esc(it.volume)}" onchange="editBudgetText('${key}','pembiayaan','${it.id}','volume',this.value)" /></td>
-          ${isRancangan ? `<td class="p-1.5 text-right tabular-nums text-slate-500">${formatRp(getPrev('pembiayaan', it))}</td>` : ''}
           <td class="p-1.5"><input inputmode="numeric" class="num-input" value="${formatRp(it.jumlah)}" onfocus="this.value=${Number(it.jumlah)||0}" onblur="editBudgetItem('${key}','pembiayaan','${it.id}','jumlah',parseNum(this.value))" /></td>
           <td class="p-1.5 text-center font-bold text-slate-700">${esc(it.sumber)}</td>
           <td class="p-1.5"><input type="text" class="ket-input" value="${esc(it.ket)}" onchange="editBudgetText('${key}','pembiayaan','${it.id}','ket',this.value)" /></td><td></td>
         </tr>`;
       });
-      html += `<tr class="row-grand"><td colspan="${isRancangan ? 5 : 4}" class="p-2.5 text-right">SISA LEBIH / (KURANG) PEMBIAYAAN ANGGARAN</td><td class="p-2.5 text-right tabular-nums">Rp ${formatRp(sum.sisa)}</td><td colspan="3"></td></tr>`;
+      html += `<tr class="row-grand"><td colspan="4" class="p-2.5 text-right">SISA LEBIH / (KURANG) PEMBIAYAAN ANGGARAN</td><td class="p-2.5 text-right tabular-nums">Rp ${formatRp(sum.sisa)}</td><td colspan="3"></td></tr>`;
 
       return `<table class="sticky-table w-full text-xs text-left min-w-[980px]">
         <thead><tr>
@@ -2459,7 +2482,6 @@
           <th class="p-2.5 w-10 text-center">No</th>
           <th class="p-2.5 min-w-[230px]">Uraian</th>
           <th class="p-2.5 w-24 text-center">Volume</th>
-          ${isRancangan ? `<th class="p-2.5 w-28 text-right">APBDes ${y.year - 1}</th>` : ''}
           <th class="p-2.5 w-36 text-right">${isRancangan ? `Rancangan ${y.year}` : `Anggaran`}</th>
           <th class="p-2.5 w-20 text-center">Sumber</th>
           <th class="p-2.5 w-40">Keterangan</th>
