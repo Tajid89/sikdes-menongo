@@ -3584,19 +3584,17 @@
         const getPrev = (lk, it) => { if (!prevB) return 0; const f = (prevB[lk] || []).find((x) => x.id === it.id || x.kode === it.kode || x.uraian === it.uraian); return f ? Number(f.jumlah) || 0 : 0; };
         const okZ = (v) => (!hideZero || Number(v) !== 0);
 
-        const totalCols = ((isRancangan || isPerubahan) ? 7 : 6) + (showVol ? 1 : 0);
+        const totalCols = (isPerubahan ? 7 : 6) + (showVol ? 1 : 0);
         const volTh = showVol ? `<th style="width:56px">VOLUME</th>` : '';
         const volTd = (v) => (showVol ? `<td style="text-align:center">${esc(v || '-')}</td>` : '');
         const volEmpty = showVol ? `<td></td>` : '';
         const labelSpan = showVol ? 4 : 3;
 
-        const thead = isRancangan
-          ? `<tr><th style="width:56px">KODE REK.</th><th style="width:24px">NO</th><th>URAIAN</th>${volTh}<th style="width:76px">APBDes ${y.year - 1}</th><th style="width:76px">Rancangan ${y.year}</th><th style="width:44px">SUMBER</th><th style="width:74px">KETERANGAN</th></tr>`
-          : isPerubahan
+        const thead = isPerubahan
           ? `<tr><th style="width:56px">KODE REK.</th><th style="width:24px">NO</th><th>URAIAN</th>${volTh}<th style="width:74px">ANGGARAN</th><th style="width:78px">ANGGARAN PERUBAHAN</th><th style="width:44px">SUMBER</th><th style="width:74px">KETERANGAN</th></tr>`
           : `<tr><th style="width:58px">KODE REK.</th><th style="width:26px">NO</th><th>URAIAN</th>${volTh}<th style="width:86px">ANGGARAN</th><th style="width:48px">SUMBER</th><th style="width:86px">KETERANGAN</th></tr>`;
 
-        const amtCells = (oldV, newV) => (isRancangan || isPerubahan)
+        const amtCells = (oldV, newV) => (isPerubahan)
           ? `<td class="print-num">${formatRp(oldV)}</td><td class="print-num">${formatRp(newV)}</td>`
           : `<td class="print-num">${formatRp(newV)}</td>`;
 
@@ -3633,7 +3631,7 @@
           body += `<tr class="print-sub"><td colspan="${labelSpan}" style="text-align:right">PEMBIAYAAN NETTO</td>${amtCells(isPerubahan ? sOld.pembiayaanNetto : (prevB ? computeSummary(prevB, false).pembiayaanNetto : 0), sNow.pembiayaanNetto)}<td></td><td></td></tr>`;
           body += `<tr class="print-group"><td colspan="${labelSpan}" style="text-align:right">SISA LEBIH / (KURANG) PEMBIAYAAN ANGGARAN</td>${amtCells(isPerubahan ? sOld.sisa : (prevB ? computeSummary(prevB, false).sisa : 0), sNow.sisa)}<td></td><td></td></tr>`;
         }
-        tableHtml = `<table style="font-size:${(isRancangan || isPerubahan) && orient === 'portrait' ? '7.8pt' : '8.5pt'};"><thead>${thead}</thead><tbody>${body}</tbody></table>`;
+        tableHtml = `<table style="font-size:${isPerubahan && orient === 'portrait' ? '7.8pt' : '8.5pt'};"><thead>${thead}</thead><tbody>${body}</tbody></table>`;
       }
 
       document.getElementById('print-area').innerHTML = `
